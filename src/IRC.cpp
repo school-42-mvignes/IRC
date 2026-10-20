@@ -10,13 +10,13 @@ IRC::~IRC()
 
 IRC::IRC(const IRC& input)
 {
-    *this = input;
+	*this = input;
 }
 
 IRC& IRC::operator=( const IRC& input )
 {
-    if (this != &input)
-    {
-    }
-    return (*this);
+	if (this != &input)
+	{
+	}
+	return (*this);
 }

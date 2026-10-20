@@ -12,6 +12,8 @@
 #include <fcntl.h> 
 #include <netdb.h>
 #include <poll.h>
+#include <iostream>
+#include <cstdlib>
 
 class IRC
 {

@@ -10,13 +10,13 @@ OBJ = $(SRC:.cpp=.o)
 all: $(NAME)
 
 $(NAME): $(OBJ)
-                $(CXX) $(CXXFLAGS) $(OBJ) -o $(NAME)
+	$(CXX) $(CXXFLAGS) $(OBJ) -o $(NAME)
 
 clean:
-                rm -rf $(OBJ)
+	rm -rf $(OBJ)
 
 fclean: clean
-                rm -f $(NAME)
+	rm -f $(NAME)
 
 re: fclean all
 
