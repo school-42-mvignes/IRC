@@ -1,4 +1,4 @@
-#include "Server.hpp"
+#include "../includes/Server.hpp"
 
 Server::Server(int port, const std::string &password) : _port(port), _password(password), _serverfd(-1) {}
 
@@ -118,11 +118,43 @@ void	Server::removeClient(int fd) {
 	}
 }
 
+bool	Server::readClient(int fd)
+{
+	std::map<int, Client *>::iterator it = _clients.find(fd);
+	if (it == _clients.end())
+		return (false);
+	char	buf[512];
+	ssize_t n = recv(fd, buf, sizeof(buf), 0);
+	if (n <= 0) {
+		removeClient(fd);
+		return (true);
+	}
+	it->second->addBuf(buf, n);
+	std::cout << " le fd " << fd << " dit: ";
+	std::cout.write(buf, n);
+	return (false);
+}
+
 void	Server::run()
 {
 	while (true)
 	{
-
+		if (poll(&_pollfds[0], _pollfds.size(), -1) == -1)
+			break ; // SIGINT A GERER
+		size_t i = 0;
+		while (i < _pollfds.size())
+		{
+			bool removed = false;
+			if (_pollfds[i].revents & (POLLIN | POLLHUP | POLLERR))
+			{
+				if (_pollfds[i].fd == _serverfd)
+					acceptClient();
+				else
+					removed = readClient(_pollfds[i].fd);
+			}
+			if (!removed)
+				i++;
+		}
 	}
 }
 

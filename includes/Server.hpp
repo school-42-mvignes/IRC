@@ -16,6 +16,8 @@
 #include <cstring>
 #include <iostream>
 #include <string>
+#include <map>
+#include <vector>
 
 #include "Client.hpp"
 
@@ -39,6 +41,8 @@ public:
 	bool	init();
 	void	run();
 	void	removeClient(int fd);
+	bool	readClient(int fd);
+	void	acceptClient();
 };
 
 # endif

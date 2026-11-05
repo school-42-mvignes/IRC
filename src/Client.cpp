@@ -8,3 +8,8 @@ Client::~Client() {
     std::cout << "Client disconnected\n";
     close(_fd);
 }
+
+void    Client::addBuf(const char *str, size_t n)
+{
+    _bufferin.append(str, n);
+}

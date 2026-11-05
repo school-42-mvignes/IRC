@@ -3,6 +3,7 @@
 
 #include <string>
 #include <iostream>
+#include <unistd.h>
 
 class   Client {
 private:
@@ -20,6 +21,7 @@ private:
 public:
     Client (int fd);
     ~Client();
+    void    addBuf(const char *str, size_t n);
 } ;
 
 # endif
