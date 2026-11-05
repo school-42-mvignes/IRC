@@ -1,14 +1,17 @@
 #include "Server.hpp"
 
-server::server(int port, const std::string &password) : _port(port), _password(password), _serverfd(-1) {}
+Server::Server(int port, const std::string &password) : _port(port), _password(password), _serverfd(-1) {}
 
-server::~server()
+Server::~Server()
 {
 	if (_serverfd != -1)
 		close(_serverfd);
+	for (std::map<int, Client *>::iterator	it = _clients.begin(); it != _clients.end(); ++it)
+		delete (it->second);
+	_clients.clear();
 }
 
-bool	server::parsePort(const char *str, int &port)
+bool	Server::parsePort(const char *str, int &port)
 {
 	if (!str || !*str)
 		return (false);
@@ -27,12 +30,17 @@ bool	server::parsePort(const char *str, int &port)
 	return (true);
 }
 
-bool	server::init()
+bool	Server::init()
 {
 	_serverfd = socket(AF_INET, SOCK_STREAM, 0);
 	if (_serverfd == -1) 
 	{
 		std::cerr << "Error: socket()\n";
+		return (false);
+	}
+	if (fcntl(_serverfd, F_SETFL, O_NONBLOCK) == -1)
+	{
+		std::cerr << "Error: fcntl()\n";
 		return (false);
 	}
 	int	opt = 1;
@@ -56,32 +64,65 @@ bool	server::init()
 		std::cerr << "Error: listen()\n";
 		return (false);
 	}
+	pollfd	initsock;
+	initsock.fd = _serverfd;
+	initsock.events = POLLIN;
+	initsock.revents = 0;
+	_pollfds.push_back(initsock);
 	return (true);
 }
 
-void	server::run()
+void	Server::acceptClient()
 {
-	sockaddr_in clientAddr;
+	sockaddr_in	clientAddr;
 	socklen_t	len = sizeof(clientAddr);
-
 	int clientfd = accept(_serverfd, reinterpret_cast<sockaddr *> (&clientAddr), &len);
 	if (clientfd == -1)
 	{
 		std::cerr << "Error: accept()\n";
-		return;
+		return ;
 	}
-	std::cout << "Client connected!\n";
-	char buf[512];
-	std::string	buffer;
-	while (true) {
-		ssize_t n = recv(clientfd, buf, sizeof(buf), 0);
-		if (n <= 0)
-			break;
-		buffer.append(buf, n);
-		std::cout << "[";
-		std::cout.write(buf, n);
-		std::cout << "]\n";
+	if (fcntl(clientfd, F_SETFL, O_NONBLOCK) == -1)
+	{
+		std::cerr << "Error: fcntl()\n";
+		close(clientfd);
+		return ;
 	}
-	std::cout << "Client disconnected\n";
-	close(clientfd);
+	Client *client = new Client(clientfd);
+	_clients[clientfd] = client;
+	pollfd	clientsock;
+	clientsock.fd = clientfd;
+	clientsock.events = POLLIN;
+	clientsock.revents = 0;
+	_pollfds.push_back(clientsock);
 }
+
+void	Server::removeClient(int fd) {
+	
+	// delete du pointeur
+	std::map<int, Client *>::iterator pit = _clients.find(fd);
+	if (pit != _clients.end())
+	{
+		delete(pit->second);
+		// retrait de l'entree dans _clients
+		_clients.erase(fd);
+	}
+	// retrait du pollfd
+	for (std::vector<pollfd>::iterator cit = _pollfds.begin(); cit != _pollfds.end(); ++cit) 
+	{
+		if (cit->fd == fd)
+		{
+			_pollfds.erase(cit);
+			break ;
+		}
+	}
+}
+
+void	Server::run()
+{
+	while (true)
+	{
+
+	}
+}
+

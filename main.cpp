@@ -1,4 +1,5 @@
 #include "Server.hpp"
+#include "Client.hpp"
 
 static bool	args_check(int ac, char **av, int &port)
 {
@@ -7,7 +8,7 @@ static bool	args_check(int ac, char **av, int &port)
 		std::cerr << "Error: executable must be run as follows: ./ircserv <port> <password>" << std::endl;
 		return (false);
 	}
-	if (!server::parsePort(av[1], port))
+	if (!Server::parsePort(av[1], port))
 	{
 		std::cerr << "Error: port must be a number between 1024 and 65535." << std::endl;
 		return (false);
@@ -26,9 +27,9 @@ int	main(int ac, char **av)
 
 	if (!args_check(ac, av, port))
 		return (1);
-	server	Server(port, av[2]);
-	if (!Server.init())
+	Server	server(port, av[2]);
+	if (!server.init())
 		return (1);
-	Server.run();
+	server.run();
 	return (0);
 }

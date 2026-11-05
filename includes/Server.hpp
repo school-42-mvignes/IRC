@@ -17,22 +17,28 @@
 #include <iostream>
 #include <string>
 
-class	server
+#include "Client.hpp"
+
+class	Server
 {
 private:
 	int			_port;
 	std::string	_password;
 	int			_serverfd;
 
-	server(const server &);
-	server	&operator=(const server &);
+	std::map<int, Client *>	_clients;
+	std::vector<pollfd>		_pollfds;
+
+	Server(const Server &);
+	Server	&operator=(const Server &);
 public:
-	server(int port, const std::string &password);
-	~server();
+	Server(int port, const std::string &password);
+	~Server();
 
 	static bool	parsePort(const char *str, int &port);
 	bool	init();
 	void	run();
+	void	removeClient(int fd);
 };
 
 # endif
