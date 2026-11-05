@@ -1,23 +1,28 @@
-NAME = ircserv
+NAME		= ircserv
 
-SRC = main.cpp 
+CXX			= c++
+CXXFLAGS	= -Wall -Wextra -Werror -std=c++98 -Iincludes
 
-CXX = c++
-CXXFLAGS = -Wall -Wextra -Werror -std=c++98
+SRCS		= main.cpp src/Server.cpp
+HEADERS		= includes/Server.hpp
+OBJS_DIR	= objects
+OBJS		= $(SRCS:%.cpp=$(OBJS_DIR)/%.o)
 
-OBJ = $(SRC:.cpp=.o)
+all:	$(NAME)
 
-all: $(NAME)
+$(NAME): $(OBJS)
+	$(CXX) $(CXXFLAGS) $(OBJS) -o $(NAME)
 
-$(NAME): $(OBJ)
-	$(CXX) $(CXXFLAGS) $(OBJ) -o $(NAME)
+$(OBJS_DIR)/%.o: %.cpp $(HEADERS)
+	@mkdir -p $(dir $@)
+	$(CXX) $(CXXFLAGS) -c $< -o $@
 
 clean:
-	rm -rf $(OBJ)
+	rm -rf $(OBJS_DIR)
 
-fclean: clean
+fclean:	clean
 	rm -f $(NAME)
 
-re: fclean all
+re:	fclean all
 
 .PHONY: all clean fclean re
