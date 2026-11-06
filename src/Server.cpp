@@ -11,11 +11,6 @@ Server::~Server()
 	_clients.clear();
 }
 
-std::string &Client::getBuf()
-{
-    return (_bufferin);
-}
-
 bool	Server::parsePort(const char *str, int &port)
 {
 	if (!str || !*str)
@@ -37,6 +32,7 @@ bool	Server::parsePort(const char *str, int &port)
 
 bool	Server::init()
 {
+	signal(SIGPIPE, SIG_IGN);
 	_serverfd = socket(AF_INET, SOCK_STREAM, 0);
 	if (_serverfd == -1) 
 	{
@@ -148,7 +144,7 @@ bool	Server::readClient(int fd)
 		clientBuf.erase(0, pos + 1);
 
 		Message msg;
-		if (parseMessage(line, msg) && parseCommand(msg))
+		if (parseMessage(line, msg) && parseCommand(*this, *it->second, msg))
 		{
 
 			std::cout << msg.command << std::endl;
@@ -165,22 +161,54 @@ void	Server::run()
 {
 	while (true)
 	{
-		if (poll(&_pollfds[0], _pollfds.size(), -1) == -1)
-			break ; // SIGINT A GERER
-		size_t i = 0;
-		while (i < _pollfds.size())
+		for (size_t k = 1; k < _pollfds.size(); k++)
 		{
-			bool removed = false;
-			if (_pollfds[i].revents & (POLLIN | POLLHUP | POLLERR))
-			{
-				if (_pollfds[i].fd == _serverfd)
-					acceptClient();
-				else
-					removed = readClient(_pollfds[i].fd);
-			}
-			if (!removed)
-				i++;
+            std::map<int, Client *>::iterator it = _clients.find(_pollfds[k].fd);
+            _pollfds[k].events = POLLIN;
+            if (it != _clients.end() && !it->second->isBufferOutEmpty())
+                _pollfds[k].events |= POLLOUT;
 		}
-	}
+        if (poll(&_pollfds[0], _pollfds.size(), -1) == -1)
+            break;
+        size_t i = 0;
+        while (i < _pollfds.size())
+        {
+            bool removed = false;
+            if (_pollfds[i].fd == _serverfd)
+            {
+                if (_pollfds[i].revents & POLLIN)
+                    acceptClient();
+            }
+            else
+            {
+                if (_pollfds[i].revents & POLLOUT)
+                    removed = flushClient(_pollfds[i].fd);
+                if (!removed && (_pollfds[i].revents & (POLLIN | POLLHUP | POLLERR)))
+                    removed = readClient(_pollfds[i].fd);
+            }
+            if (!removed)
+                i++;
+        }
+    }
 }
 
+void Server::sendTo(Client &c, const std::string &line)
+{
+	c.appendOut(line);
+}
+
+bool Server::flushClient(int fd)
+{
+	std::map<int, Client *>::iterator it = _clients.find(fd);
+	if (it == _clients.end())
+		return false;
+
+	ssize_t n = send(fd, it->second->getBufferOut().c_str(), it->second->getBufferOut().size(), 0);
+	if (n <= 0)
+	{
+		removeClient(fd);
+		return true;
+	}
+	it->second->cutBufferOut(n);
+	return false;
+}
