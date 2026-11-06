@@ -3,8 +3,8 @@ NAME		= ircserv
 CXX			= c++
 CXXFLAGS	= -Wall -Wextra -Werror -std=c++98 -Iincludes
 
-SRCS		= main.cpp src/Server.cpp src/Client.cpp src/Parsemessage.cpp src/Channel.cpp
-HEADERS		= includes/Server.hpp includes/Client.hpp includes/Channel.hpp
+SRCS		= main.cpp src/Server.cpp src/Client.cpp src/Parsemessage.cpp src/Channel.cpp src/Channelscmd.cpp
+HEADERS		= includes/Server.hpp includes/Client.hpp includes/Channel.hpp includes/Command.hpp
 OBJS_DIR	= objects
 OBJS		= $(SRCS:%.cpp=$(OBJS_DIR)/%.o)
 

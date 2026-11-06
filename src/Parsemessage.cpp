@@ -1,4 +1,4 @@
-#include "Server.hpp"
+#include "Command.hpp"
 #include <sstream>
 #include <cctype>
 #include <iostream>
@@ -83,15 +83,6 @@ void cmdPass(Server &Server, Client &client, const Message &msg)
 	(void)client;
 	(void)Server;
 	std::cout << "dans PASS" << std::endl;
-}
-
-void cmdJoin(Server &Server, Client &client, const Message &msg)
-{
-	if (msg.params.empty())
-		return;
-	(void)client;
-	(void)Server;
-	std::cout << "dans JOIN" << std::endl;
 }
 
 void cmdPart(Server &Server, Client &client, const Message &msg)

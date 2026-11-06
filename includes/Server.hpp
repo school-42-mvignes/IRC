@@ -61,7 +61,4 @@ public:
 	Channel	*findChannel(const std::string &name) const;
 };
 
-bool parseMessage(const std::string &line, Message &msg);
-bool parseCommand(Server &server, Client &client, Message &msg);
-
 # endif
