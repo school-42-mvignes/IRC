@@ -28,7 +28,7 @@ enum	invitedReturn {
 	INVITED_ALREADYMEMBER,
 	INVITED_NOTFOUND,
 	ALREADY_INVITED
-}
+} ;
 
 class Channel
 {
