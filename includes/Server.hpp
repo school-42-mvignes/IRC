@@ -44,12 +44,14 @@ public:
 	Server(int port, const std::string &password);
 	~Server();
 
+	void sendTo(Client &c, const std::string &line);
 	static bool	parsePort(const char *str, int &port);
 	bool	init();
 	void	run();
 	void	removeClient(int fd);
 	bool	readClient(int fd);
 	void	acceptClient();
+	bool	flushClient(int fd);
 };
 
 bool parseMessage(const std::string &line, Message &msg);

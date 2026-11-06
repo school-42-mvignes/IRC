@@ -35,6 +35,13 @@ public:
 
     std::string getNick() const;
     std::string getUser() const;
+	int getFd();
+	void appendOut(const std::string &line);
+
+	bool isBufferOutEmpty() const;
+	void cutBufferOut(size_t bytes);
+	const std::string &getBufferOut() const;
+
 };
 
 # endif

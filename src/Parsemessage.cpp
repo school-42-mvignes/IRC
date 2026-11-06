@@ -55,15 +55,15 @@ bool parseMessage(const std::string &line, Message &msg)
 
 typedef void (*CmdHandler)(Server &, Client &, const Message &);
 
-void cmdNick(Server &Server, Client &client, const Message &msg)
+void cmdNick(Server &srv, Client &client, const Message &msg)
 {
 	if (msg.params.empty())
 		return;
 
 	client.setNick(msg.params[0]);
 
-	(void)Server;
 	std::cout << "dans NICK" << std::endl;
+	srv.sendTo(client, "DEBUG DE REPONSE :coucou");
 }
 
 void cmdUser(Server &Server, Client &client, const Message &msg)

@@ -43,3 +43,25 @@ std::string &Client::getBuf()
 {
     return (_bufferin);
 }
+
+const std::string& Client::getBufferOut() const
+{
+	return _bufferout;
+}
+
+void Client::appendOut(const std::string &line)
+{
+	_bufferout += line + "\r\n";
+}
+
+bool Client::isBufferOutEmpty() const
+{
+	if (_bufferout.empty())
+		return true;
+	return false;
+}
+
+void Client::cutBufferOut(size_t bytes)
+{
+	_bufferout.erase(0, bytes);
+}
