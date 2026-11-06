@@ -5,7 +5,8 @@
 #include <iostream>
 #include <unistd.h>
 
-class   Client {
+class   Client
+{
 private:
     int _fd;
     std::string _nick;
@@ -22,6 +23,7 @@ public:
     Client (int fd);
     ~Client();
     void    addBuf(const char *str, size_t n);
-} ;
+	std::string &getBuf();
+};
 
 # endif

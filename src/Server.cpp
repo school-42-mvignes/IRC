@@ -11,6 +11,11 @@ Server::~Server()
 	_clients.clear();
 }
 
+std::string &Client::getBuf()
+{
+    return (_bufferin);
+}
+
 bool	Server::parsePort(const char *str, int &port)
 {
 	if (!str || !*str)
@@ -130,8 +135,29 @@ bool	Server::readClient(int fd)
 		return (true);
 	}
 	it->second->addBuf(buf, n);
-	std::cout << " le fd " << fd << " dit: ";
-	std::cout.write(buf, n);
+
+	std::string &clientBuf = it->second->getBuf();
+	size_t pos;
+	while ((pos = clientBuf.find('\n')) != std::string::npos)
+	{
+		std::string line = clientBuf.substr(0, pos);
+
+		if (!line.empty() && line[line.size() - 1] == '\r')
+			line.erase(line.size() - 1);
+
+		clientBuf.erase(0, pos + 1);
+
+		Message msg;
+		if (parseMessage(line, msg) && parseCommand(msg))
+		{
+
+			std::cout << msg.command << std::endl;
+			std::cout << "DEBUG: le fd " << fd << " dit: ";
+			std::cout.write(buf, n);
+		}
+		else
+			std::cout << "Wrong command" << std::endl;
+	}
 	return (false);
 }
 

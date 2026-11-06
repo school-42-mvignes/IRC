@@ -16,10 +16,17 @@
 #include <cstring>
 #include <iostream>
 #include <string>
-#include <map>
 #include <vector>
+#include <map>
 
 #include "Client.hpp"
+
+struct Message
+{
+	std::string prefix;
+	std::string command;
+	std::vector<std::string> params;
+};
 
 class	Server
 {
@@ -44,5 +51,8 @@ public:
 	bool	readClient(int fd);
 	void	acceptClient();
 };
+
+bool parseMessage(const std::string &line, Message &msg);
+bool parseCommand(Message &msg);
 
 # endif
