@@ -1,47 +1,52 @@
 #include "Client.hpp"
 
-Client::Client (int fd) : _fd(fd), _authstate(NO) {
-    std::cout << "Client connected, fd: " << fd << std::endl;
+Client::Client (int fd) : _fd(fd), _authstate(0) {
+	std::cout << "Client connected, fd: " << fd << std::endl;
 }
 
 Client::~Client() {
-    std::cout << "Client disconnected\n";
-    close(_fd);
+	std::cout << "Client disconnected\n";
+	close(_fd);
 }
 
-void    Client::addBuf(const char *str, size_t n)
+void	Client::addBuf(const char *str, size_t n)
 {
-    _bufferin.append(str, n);
+	_bufferin.append(str, n);
 }
 
 void Client::setNick(const std::string &nick)
 {
-    this->_nick = nick;
+	this->_nick = nick;
 }
 
 void Client::setUser(const std::string &user)
 {
-    this->_user = user;
+	this->_user = user;
 }
 
 void Client::setRealname(const std::string &realname)
 {
-    this->_realname = realname;
+	this->_realname = realname;
 }
 
 std::string Client::getNick() const
 {
-    return this->_nick;
+	return this->_nick;
 }
 
 std::string Client::getUser() const
 {
-    return this->_user;
+	return this->_user;
+}
+
+int	Client::getFd() const
+{
+	return (_fd);
 }
 
 std::string &Client::getBuf()
 {
-    return (_bufferin);
+	return (_bufferin);
 }
 
 const std::string& Client::getBufferOut() const
@@ -64,4 +69,11 @@ bool Client::isBufferOutEmpty() const
 void Client::cutBufferOut(size_t bytes)
 {
 	_bufferout.erase(0, bytes);
+}
+
+bool Client::isRegistered() const 
+{
+	if (_authstate == 2)
+		return (true);
+	return (false);
 }

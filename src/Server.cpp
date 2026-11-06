@@ -233,8 +233,9 @@ bool Server::flushClient(int fd)
 
 Channel	*Server::addChannel(const std::string &name)
 {
-	if (_channels.find(name) != _channels.end())
-		return NULL;
+	std::map<std::string, Channel *>::const_iterator	it = _channels.find(name);
+	if (it != _channels.end())
+		return (it->second);
 	Channel *channel = new Channel(name);
 	_channels[name] = channel;
 	return (channel);
