@@ -20,10 +20,18 @@ private:
     Client  &operator=(const Client &);
 
 public:
-    Client (int fd);
+    Client(int fd);
     ~Client();
-    void    addBuf(const char *str, size_t n);
-	std::string &getBuf();
+
+    void addBuf(const char *str, size_t n);
+    std::string &getBuf();
+
+    void setNick(const std::string &nick);
+    void setUser(const std::string &user);
+    void setRealname(const std::string &realname);
+
+    std::string getNick() const;
+    std::string getUser() const;
 };
 
 # endif

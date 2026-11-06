@@ -148,7 +148,7 @@ bool	Server::readClient(int fd)
 		clientBuf.erase(0, pos + 1);
 
 		Message msg;
-		if (parseMessage(line, msg) && parseCommand(msg))
+		if (parseMessage(line, msg) && parseCommand(*it->second, msg))
 		{
 
 			std::cout << msg.command << std::endl;
