@@ -1,70 +1,124 @@
 #include "../includes/Channel.hpp"
 
-
-	const std::string	_name;
-	std::string			_topic;
-
-	std::set<int>		_operators;
-	std::set<int>		_members;
-	std::set<int>		_invited;
-	bool				_modei;
-	bool				_modet;
-	bool				_modek;
-	std::string			_passwordk;
-	int					_model;
-
 Channel::Channel(const std::string & name) : _name(name), _modei(false), _modet(false), _modek(false), _passwordk(""), _model(0) {}
 Channel::~Channel() {}
 
-void	Channel::addMember(int fd) {
+//-----------------------------------------------------------//
+
+memberReturn	Channel::addMember(int fd, const std::string &key) {
 	if (isMember(fd))
-	{
-		std::cout << "Already a member\n";
-		return ;
-	}
-	if (_model > 0 && getNumberMember >= model)
-	{
-		std::cout << "Limit number or member already reached\n";
-		return ;
-	}
-	_members.include(fd);
-	if (isInvited(fd))
-		_operators.erase(fd);
+		return ALREADY_MEMBER;
+	if (_model > 0 && (getNumberMember() >= _model))
+		return CHANNEL_FULL;
+	if (_modei && !isInvited(fd))
+		return MEMBER_INVITE_ONLY;
+	if (_modek && key != _passwordk)
+		return MEMBER_BAD_KEY;
+	_members.insert(fd);
+	_invited.erase(fd);
+	return MEMBER_ADDED;
 }
 
-
-void	Channel::removeMember(int fd) {
+memberReturn	Channel::removeMember(int fd) {
 	if (!isMember(fd))
-	{
-		std::cout << "Not a member\n";
-		return ;
-	}
+		return MEMBER_NOTFOUND ;
 	_members.erase(fd);
-	if (isOperator(fd))
-		_operators.erase(fd);
-	if (isInvited(fd))
-		_operators.erase(fd);
+	_operators.erase(fd);
+	_invited.erase(fd);
+	return 	MEMBER_REMOVED ;
 }
 
-bool				isEmpty() const;
-void				addOperator(int fd);
-void				removeOperator(int fd);
-void				addInvited(int fd);
-void				removeInvited(int fd);
-std::string			getName() const;
-void				setTopic(const std::string & name);
-std::string			getTopic() const;
-void				setModei(bool what);
-void				setModet(bool what);
-void				setModek(bool what, const std::string & password);
-void				setModel(int max);
-std::string			getAllMode() const ;
-bool				getModei() const;
-bool				getModet() const ;
-bool				getModek() const;
-int					getModel() const;
-const std::set<int>	&getMembers() const;
+operatorReturn	Channel::addOperator(int fd) {
+	if (!isMember(fd))
+		return OPERATOR_NOTMEMBER;
+	if (isOperator(fd))
+		return ALREADY_OPERATOR;
+	_operators.insert(fd);
+	return OPERATOR_ADDED;
+}
 
+operatorReturn	Channel::removeOperator(int fd) {
+	if (!isOperator(fd))
+		return OPERATOR_NOTFOUND;
+	_operators.erase(fd);
+	return OPERATOR_REMOVED;
+}
+
+invitedReturn	Channel::addInvited(int fd) {
+	if (isMember(fd))
+		return INVITED_ALREADYMEMBER;
+	if (isInvited(fd))
+		return ALREADY_INVITED;
+	_invited.insert(fd);
+	return INVITED_ADDED;
+}
+
+invitedReturn	Channel::removeInvited(int fd) {
+	if (!isInvited(fd))
+		return INVITED_NOTFOUND;
+	_invited.erase(fd);
+	return INVITED_REMOVED;
+}
+
+//-----------------------------------------------------------//
+
+bool	Channel::isEmpty() const {
+	return (_members.empty());
+}
+
+int	Channel::getNumberMember() const {
+	return (_members.size());
+}
+
+std::string	Channel::getName() const {
+	return (_name);
+}
+
+std::string	Channel::getTopic() const {
+	return (_topic);
+}
+
+bool	Channel::getModei() const {
+	return (_modei);
+}
+
+bool	Channel::getModet() const {
+	return (_modet);
+}
+
+bool	Channel::getModek() const {
+	return (_modek);
+}
+
+int	Channel::getModel() const {
+	return (_model);
+}
+
+const	std::set<int>	&Channel::getMembers() const {
+	return (_members);
+}
+
+void	Channel::setTopic(const std::string & name) {
+	_topic = name;
+}
+
+void	Channel::setModei(bool what) {
+	_modei = what;
+}
+void	Channel::setModet(bool what) {
+	_modet = what;
+}
+
+void	Channel::setModek(bool what, const std::string & password) {
+	_modek = what;
+	if (what)
+		_passwordk = password;
+	else
+		_passwordk.clear();
+}
+void	Channel::setModel(int max) {
+	_model = max;
+}
 
 bool	Channel::isMember(int fd) const {
 	return (_members.count(fd));
@@ -76,8 +130,4 @@ bool	Channel::isOperator(int fd) const {
 
 bool	Channel::isInvited(int fd) const {
 	return (_invited.count(fd));
-}
-
-int		Channel::getNumberMember() const {
-	return (_members.size());
 }
