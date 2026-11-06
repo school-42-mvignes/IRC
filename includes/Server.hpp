@@ -53,6 +53,6 @@ public:
 };
 
 bool parseMessage(const std::string &line, Message &msg);
-bool parseCommand(Client &client, Message &msg);
+bool parseCommand(Server &server, Client &client, Message &msg);
 
 # endif

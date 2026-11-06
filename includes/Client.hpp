@@ -5,6 +5,9 @@
 #include <iostream>
 #include <unistd.h>
 
+#define YES 1
+#define NO 0
+
 class   Client
 {
 private:

@@ -53,114 +53,125 @@ bool parseMessage(const std::string &line, Message &msg)
 	return true;
 }
 
-typedef void (*CmdHandler)(Client &, const Message &);
+typedef void (*CmdHandler)(Server &, Client &, const Message &);
 
-void cmdNick(Client &client, const Message &msg)
+void cmdNick(Server &Server, Client &client, const Message &msg)
 {
 	if (msg.params.empty())
 		return;
 
 	client.setNick(msg.params[0]);
 
+	(void)Server;
 	std::cout << "dans NICK" << std::endl;
 }
 
-void cmdUser(Client &client, const Message &msg)
+void cmdUser(Server &Server, Client &client, const Message &msg)
 {
 	if (msg.params.size() < 4)
 		return;
 
 	client.setUser(msg.params[0]);
 	client.setRealname(msg.params[3]);
-
+	(void)Server;
 	std::cout << "dans USER" << std::endl;
 }
-void cmdPass(Client &client, const Message &msg)
+void cmdPass(Server &Server, Client &client, const Message &msg)
 {
 	if (msg.params.empty())
 		return;
 	(void)client;
+	(void)Server;
 	std::cout << "dans PASS" << std::endl;
 }
 
-void cmdJoin(Client &client, const Message &msg)
+void cmdJoin(Server &Server, Client &client, const Message &msg)
 {
 	if (msg.params.empty())
 		return;
 	(void)client;
+	(void)Server;
 	std::cout << "dans JOIN" << std::endl;
 }
 
-void cmdPart(Client &client, const Message &msg)
+void cmdPart(Server &Server, Client &client, const Message &msg)
 {
 	if (msg.params.empty())
 		return;
 	(void)client;
+	(void)Server;
 	std::cout << "dans PART" << std::endl;
 }
 
-void cmdPrivmsg(Client &client, const Message &msg)
+void cmdPrivmsg(Server &Server, Client &client, const Message &msg)
 {
 	if (msg.params.size() < 2)
 		return;
 
 	(void)client;
+	(void)Server;
 	std::cout << "dans PRIVMSG" << std::endl;
 }
 
-void cmdQuit(Client &client, const Message &msg)
+void cmdQuit(Server &Server, Client &client, const Message &msg)
 {
 	(void)client;
 	(void)msg;
+	(void)Server;
 	std::cout << "dans QUIT" << std::endl;
 }
 
-void cmdPing(Client &client, const Message &msg)
+void cmdPing(Server &Server, Client &client, const Message &msg)
 {
 	if (msg.params.empty())
 		return;
 
 	(void)client;
+	(void)Server;
 	std::cout << "dans PING" << std::endl;
 }
 
-void cmdKick(Client &client, const Message &msg)
+void cmdKick(Server &Server, Client &client, const Message &msg)
 {
 	if (msg.params.size() < 2)
 		return;
 
 	(void)client;
+	(void)Server;
 	std::cout << "dans KICK" << std::endl;
 }
 
-void cmdInvite(Client &client, const Message &msg)
+void cmdInvite(Server &Server, Client &client, const Message &msg)
 {
 	if (msg.params.size() < 2)
 		return;
 
 	(void)client;
+	(void)Server;
 	std::cout << "dans INVITE" << std::endl;
 }
 
-void cmdTopic(Client &client, const Message &msg)
+void cmdTopic(Server &Server, Client &client, const Message &msg)
 {
 	if (msg.params.empty())
 		return;
 
 	(void)client;
+	(void)Server;
 	std::cout << "dans TOPIC" << std::endl;
 }
 
-void cmdMode(Client &client, const Message &msg)
+void cmdMode(Server &Server, Client &client, const Message &msg)
 {
 	if (msg.params.size() < 2)
 		return;
 
 	(void)client;
+	(void)Server;
 	std::cout << "dans MODE" << std::endl;
 }
 
-bool parseCommand(Client &client, Message &msg)
+bool parseCommand(Server &server, Client &client, Message &msg)
 {
 	static std::map<std::string, CmdHandler> cmds;
 
@@ -188,7 +199,7 @@ bool parseCommand(Client &client, Message &msg)
 		return false;
 	}
 
-	it->second(client, msg);
+	it->second(server, client, msg);
 	return true;
 }
 

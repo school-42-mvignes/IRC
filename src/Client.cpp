@@ -1,6 +1,6 @@
 #include "Client.hpp"
 
-Client::Client (int fd) : _fd(fd) {
+Client::Client (int fd) : _fd(fd), _authstate(NO) {
     std::cout << "Client connected, fd: " << fd << std::endl;
 }
 
@@ -37,4 +37,9 @@ std::string Client::getNick() const
 std::string Client::getUser() const
 {
     return this->_user;
+}
+
+std::string &Client::getBuf()
+{
+    return (_bufferin);
 }

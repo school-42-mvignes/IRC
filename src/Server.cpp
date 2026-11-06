@@ -11,11 +11,6 @@ Server::~Server()
 	_clients.clear();
 }
 
-std::string &Client::getBuf()
-{
-    return (_bufferin);
-}
-
 bool	Server::parsePort(const char *str, int &port)
 {
 	if (!str || !*str)
@@ -148,7 +143,7 @@ bool	Server::readClient(int fd)
 		clientBuf.erase(0, pos + 1);
 
 		Message msg;
-		if (parseMessage(line, msg) && parseCommand(*it->second, msg))
+		if (parseMessage(line, msg) && parseCommand(*this, *it->second, msg))
 		{
 
 			std::cout << msg.command << std::endl;
