@@ -5,7 +5,8 @@ Client::Client (int fd) : _fd(fd), _passOk(false), _welcomed(false)
 	std::cout << "Client connected, fd: " << fd << std::endl;
 }
 
-Client::~Client() {
+Client::~Client()
+{
 	std::cout << "Client disconnected\n";
 	close(_fd);
 }
