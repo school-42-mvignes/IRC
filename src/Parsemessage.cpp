@@ -1,9 +1,4 @@
 #include "Command.hpp"
-#include <sstream>
-#include <cctype>
-#include <iostream>
-#include <vector>
-#include <map>
 
 //void	printtarto(Message tartocitron)
 //{
@@ -120,16 +115,6 @@ void cmdPing(Server &Server, Client &client, const Message &msg)
 	(void)client;
 	(void)Server;
 	std::cout << "dans PING" << std::endl;
-}
-
-void cmdKick(Server &Server, Client &client, const Message &msg)
-{
-	if (msg.params.size() < 2)
-		return;
-
-	(void)client;
-	(void)Server;
-	std::cout << "dans KICK" << std::endl;
 }
 
 void cmdInvite(Server &Server, Client &client, const Message &msg)

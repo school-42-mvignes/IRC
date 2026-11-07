@@ -1,9 +1,4 @@
 #include "Command.hpp"
-#include <sstream>
-#include <cctype>
-#include <iostream>
-#include <vector>
-#include <map>
 
 static void	sendJoinmessages(Server &srv, Client &client, Channel *chan, const std::string &name)
 {
@@ -98,7 +93,7 @@ void cmdJoin(Server &srv, Client &client, const Message &msg)
 	//initial checks
 	if (msg.params.empty())
 	{
-		srv.sendTo(client, ":ircserv 461 " + client.getNick() + " JOIN :Not enough parameters\r\n");
+		srv.sendTo(client, numeric(client, "461", "JOIN"));
 		return;
 	}
 /* 	if (!client.isRegistered())
