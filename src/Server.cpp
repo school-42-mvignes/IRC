@@ -252,6 +252,13 @@ void	Server::deleteChannel(const std::string &name) {
 Channel	*Server::findChannel(const std::string &name) const {
 	std::map<std::string, Channel *>::const_iterator	it = _channels.find(name);
 	if (it == _channels.end())
-		return NULL;
+		return (NULL);
+	return (it->second);
+}
+
+Client	*Server::findClient(int fd) const {
+	std::map<int, Client *>::const_iterator it =  _clients.find(fd);
+	if (it == _clients.end())
+		return (NULL);
 	return (it->second);
 }

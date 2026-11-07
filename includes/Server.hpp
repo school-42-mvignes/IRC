@@ -55,6 +55,7 @@ public:
 	bool	readClient(int fd);
 	void	acceptClient();
 	bool	flushClient(int fd);
+	Client	*findClient(int fd) const;
 
 	Channel	*addChannel(const std::string &name);
 	void	deleteChannel(const std::string &name);
