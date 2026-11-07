@@ -166,7 +166,6 @@ bool	Server::readClient(int fd)
 		{
 
 			std::cout << msg.command << std::endl;
-			std::cout << "DEBUG: le fd " << fd << " dit: ";
 			std::cout.write(buf, n);
 		}
 		else

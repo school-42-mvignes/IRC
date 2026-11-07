@@ -144,6 +144,12 @@ bool parseCommand(Server &server, Client &client, Message &msg)
 		std::cerr << msg.command << " :Unknown command\n";
 		return false;
 	}
+	if (!client.isRegistered() && msg.command != "PASS" && msg.command != "NICK"
+        && msg.command != "USER" && msg.command != "QUIT")
+    {
+        server.sendTo(client, numeric(client, "451"));
+        return true;
+    }
 
 	it->second(server, client, msg);
 	return true;
