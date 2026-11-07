@@ -14,6 +14,9 @@ bool parseMessage(const std::string &line, Message &msg);
 bool parseCommand(Server &server, Client &client, Message &msg);
 void cmdJoin(Server &srv, Client &client, const Message &msg);
 void cmdKick(Server &Server, Client &client, const Message &msg);
+void cmdPass(Server &srv, Client &client, const Message &msg);
+void cmdNick(Server &srv, Client &client, const Message &msg);
+void cmdUser(Server &srv, Client &client, const Message &msg);
 std::string numeric(const Client &client, const std::string &code, const std::string &params = "", const std::string &text = "");
 
 # endif

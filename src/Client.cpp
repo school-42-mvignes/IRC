@@ -1,10 +1,12 @@
 #include "Client.hpp"
 
-Client::Client (int fd) : _fd(fd), _authstate(0) {
+Client::Client (int fd) : _fd(fd), _passOk(false), _welcomed(false)
+{
 	std::cout << "Client connected, fd: " << fd << std::endl;
 }
 
-Client::~Client() {
+Client::~Client()
+{
 	std::cout << "Client disconnected\n";
 	close(_fd);
 }
@@ -73,7 +75,27 @@ void Client::cutBufferOut(size_t bytes)
 
 bool Client::isRegistered() const 
 {
-	if (_authstate == 2)
+	if (_passOk == true && !_nick.empty() && !_user.empty())
 		return (true);
 	return (false);
+}
+
+bool Client::getPassOk() const
+{
+	return _passOk;
+}
+
+void Client::setPassOk(bool state)
+{
+	this->_passOk = state;
+}
+
+bool Client::getWelcomed() const
+{
+	return _welcomed;
+}
+
+void Client::setWelcomed(bool state)
+{
+	this->_welcomed = state;
 }

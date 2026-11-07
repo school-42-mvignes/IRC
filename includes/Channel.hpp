@@ -4,7 +4,8 @@
 #include <string>
 #include <set>
 
-enum	memberReturn {
+enum	memberReturn
+{
 	MEMBER_ADDED,
 	ALREADY_MEMBER,
 	CHANNEL_FULL,
@@ -12,23 +13,25 @@ enum	memberReturn {
 	MEMBER_BAD_KEY,
 	MEMBER_REMOVED,
 	MEMBER_NOTFOUND
-} ;
+};
 
-enum	operatorReturn {
+enum	operatorReturn
+{
 	OPERATOR_ADDED,
 	OPERATOR_REMOVED,
 	OPERATOR_NOTMEMBER,
 	ALREADY_OPERATOR,
 	OPERATOR_NOTFOUND
-} ;
+};
 
-enum	invitedReturn {
+enum	invitedReturn
+{
 	INVITED_ADDED,
 	INVITED_REMOVED,
 	INVITED_ALREADYMEMBER,
 	INVITED_NOTFOUND,
 	ALREADY_INVITED
-} ;
+};
 
 class Channel
 {

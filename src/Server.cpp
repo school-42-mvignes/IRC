@@ -141,7 +141,8 @@ bool	Server::readClient(int fd)
 		return (false);
 	char	buf[512];
 	ssize_t n = recv(fd, buf, sizeof(buf), 0);
-	if (n <= 0) {
+	if (n <= 0)
+	{
 		removeClient(fd);
 		return (true);
 	}
@@ -166,7 +167,6 @@ bool	Server::readClient(int fd)
 		{
 
 			std::cout << msg.command << std::endl;
-			std::cout << "DEBUG: le fd " << fd << " dit: ";
 			std::cout.write(buf, n);
 		}
 		else
@@ -220,7 +220,6 @@ bool Server::flushClient(int fd)
 	std::map<int, Client *>::iterator it = _clients.find(fd);
 	if (it == _clients.end())
 		return false;
-
 	ssize_t n = send(fd, it->second->getBufferOut().c_str(), it->second->getBufferOut().size(), 0);
 	if (n <= 0)
 	{
@@ -261,4 +260,21 @@ Client	*Server::findClient(int fd) const {
 	if (it == _clients.end())
 		return (NULL);
 	return (it->second);
+}
+const std::string &Server::getPassword() const
+{
+	return _password;
+}
+
+Client* Server::findClientByNick(const std::string &nick) const
+{
+	std::map<int, Client *>::const_iterator it = _clients.begin();
+
+	while (it != _clients.end())
+	{
+		if (it->second && it->second->getNick() == nick)
+			return it->second;
+		it++;
+	}
+	return NULL;
 }

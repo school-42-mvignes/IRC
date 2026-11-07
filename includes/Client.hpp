@@ -17,7 +17,8 @@ private:
 	std::string	_realname;
 	std::string	_bufferin;
 	std::string	_bufferout;
-	int			_authstate;
+	bool		_passOk;
+	bool		_welcomed;
 
 	Client(const Client &);
 	Client  &operator=(const Client &);
@@ -43,7 +44,11 @@ public:
 	const	std::string &getBufferOut() const;
 
 	bool	isRegistered() const;
+	bool	getPassOk() const;
+	void	setPassOk(bool state);
 
+	bool getWelcomed() const;
+	void setWelcomed(bool state);
 };
 
 # endif

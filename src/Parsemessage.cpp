@@ -50,36 +50,6 @@ bool parseMessage(const std::string &line, Message &msg)
 
 typedef void (*CmdHandler)(Server &, Client &, const Message &);
 
-void cmdNick(Server &srv, Client &client, const Message &msg)
-{
-	if (msg.params.empty())
-		return;
-
-	client.setNick(msg.params[0]);
-
-	std::cout << "dans NICK" << std::endl;
-	srv.sendTo(client, "DEBUG DE REPONSE :coucou");
-}
-
-void cmdUser(Server &Server, Client &client, const Message &msg)
-{
-	if (msg.params.size() < 4)
-		return;
-
-	client.setUser(msg.params[0]);
-	client.setRealname(msg.params[3]);
-	(void)Server;
-	std::cout << "dans USER" << std::endl;
-}
-void cmdPass(Server &Server, Client &client, const Message &msg)
-{
-	if (msg.params.empty())
-		return;
-	(void)client;
-	(void)Server;
-	std::cout << "dans PASS" << std::endl;
-}
-
 void cmdPart(Server &Server, Client &client, const Message &msg)
 {
 	if (msg.params.empty())
@@ -173,6 +143,12 @@ bool parseCommand(Server &server, Client &client, Message &msg)
 	{
 		std::cerr << msg.command << " :Unknown command\n";
 		return false;
+	}
+	if (!client.isRegistered() && msg.command != "PASS" && msg.command != "NICK"
+		&& msg.command != "USER" && msg.command != "QUIT")
+	{
+		server.sendTo(client, numeric(client, "451"));
+		return true;
 	}
 
 	it->second(server, client, msg);

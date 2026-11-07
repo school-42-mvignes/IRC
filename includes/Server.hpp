@@ -47,6 +47,7 @@ public:
 	~Server();
 
 	void sendTo(Client &c, const std::string &line);
+	const std::string	&getPassword() const;
 	static bool	parsePort(const char *str, int &port);
 	bool	init();
 	void	run();
@@ -60,6 +61,8 @@ public:
 	Channel	*addChannel(const std::string &name);
 	void	deleteChannel(const std::string &name);
 	Channel	*findChannel(const std::string &name) const;
+
+	Client *findClientByNick(const std::string &nick) const;
 };
 
 # endif
