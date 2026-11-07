@@ -20,6 +20,7 @@
 #include <map>
 
 #include "Client.hpp"
+#include "Channel.hpp"
 
 struct Message
 {
@@ -37,6 +38,7 @@ private:
 
 	std::map<int, Client *>	_clients;
 	std::vector<pollfd>		_pollfds;
+	std::map<std::string, Channel *>	_channels;
 
 	Server(const Server &);
 	Server	&operator=(const Server &);
@@ -45,16 +47,22 @@ public:
 	~Server();
 
 	void sendTo(Client &c, const std::string &line);
+	const std::string	&getPassword() const;
 	static bool	parsePort(const char *str, int &port);
 	bool	init();
 	void	run();
+
 	void	removeClient(int fd);
 	bool	readClient(int fd);
 	void	acceptClient();
 	bool	flushClient(int fd);
-};
+	Client	*findClient(int fd) const;
 
-bool parseMessage(const std::string &line, Message &msg);
-bool parseCommand(Server &server, Client &client, Message &msg);
+	Channel	*addChannel(const std::string &name);
+	void	deleteChannel(const std::string &name);
+	Channel	*findChannel(const std::string &name) const;
+
+	Client *findClientByNick(const std::string &nick) const;
+};
 
 # endif

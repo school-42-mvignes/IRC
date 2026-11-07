@@ -1,4 +1,5 @@
 #include "../includes/Server.hpp"
+#include "Command.hpp"
 
 Server::Server(int port, const std::string &password) : _port(port), _password(password), _serverfd(-1) {}
 
@@ -6,6 +7,9 @@ Server::~Server()
 {
 	if (_serverfd != -1)
 		close(_serverfd);
+	for (std::map<std::string, Channel *>::iterator it = _channels.begin(); it != _channels.end(); ++it)
+		delete (it->second);
+	_channels.clear();
 	for (std::map<int, Client *>::iterator	it = _clients.begin(); it != _clients.end(); ++it)
 		delete (it->second);
 	_clients.clear();
@@ -99,7 +103,18 @@ void	Server::acceptClient()
 }
 
 void	Server::removeClient(int fd) {
-	
+
+	// retirer des channels !!!! + vérifier si le channel est encore rempli ou non
+	std::vector<std::string>	toDelete;
+	for (std::map<std::string, Channel *>::iterator it = _channels.begin(); it != _channels.end(); ++it)
+	{
+		it->second->removeMember(fd);
+		if (it->second->isEmpty())
+			toDelete.push_back(it->first);
+	}
+	for (std::vector<std::string>::iterator itd = toDelete.begin(); itd != toDelete.end(); ++itd)
+		deleteChannel(*itd);
+
 	// delete du pointeur
 	std::map<int, Client *>::iterator pit = _clients.find(fd);
 	if (pit != _clients.end())
@@ -134,6 +149,9 @@ bool	Server::readClient(int fd)
 
 	std::string &clientBuf = it->second->getBuf();
 	size_t pos;
+
+	// POSSIBILITE DE CRASH A GERER SI LE CLIENT EST VIRÉ/S'EST DECONNECTÉ DONC MAYBE BOOLEEN POUR TO-DISCONNECT !!
+
 	while ((pos = clientBuf.find('\n')) != std::string::npos)
 	{
 		std::string line = clientBuf.substr(0, pos);
@@ -152,7 +170,7 @@ bool	Server::readClient(int fd)
 			std::cout.write(buf, n);
 		}
 		else
-			std::cout << "Wrong command" << std::endl;
+			std::cout << "Wrong command" << std::endl; // A REMPLACER PAR réponse 421
 	}
 	return (false);
 }
@@ -163,33 +181,33 @@ void	Server::run()
 	{
 		for (size_t k = 1; k < _pollfds.size(); k++)
 		{
-            std::map<int, Client *>::iterator it = _clients.find(_pollfds[k].fd);
-            _pollfds[k].events = POLLIN;
-            if (it != _clients.end() && !it->second->isBufferOutEmpty())
-                _pollfds[k].events |= POLLOUT;
+			std::map<int, Client *>::iterator it = _clients.find(_pollfds[k].fd);
+			_pollfds[k].events = POLLIN;
+			if (it != _clients.end() && !it->second->isBufferOutEmpty())
+				_pollfds[k].events |= POLLOUT;
 		}
-        if (poll(&_pollfds[0], _pollfds.size(), -1) == -1)
-            break;
-        size_t i = 0;
-        while (i < _pollfds.size())
-        {
-            bool removed = false;
-            if (_pollfds[i].fd == _serverfd)
-            {
-                if (_pollfds[i].revents & POLLIN)
-                    acceptClient();
-            }
-            else
-            {
-                if (_pollfds[i].revents & POLLOUT)
-                    removed = flushClient(_pollfds[i].fd);
-                if (!removed && (_pollfds[i].revents & (POLLIN | POLLHUP | POLLERR)))
-                    removed = readClient(_pollfds[i].fd);
-            }
-            if (!removed)
-                i++;
-        }
-    }
+		if (poll(&_pollfds[0], _pollfds.size(), -1) == -1)
+			break;
+		size_t i = 0;
+		while (i < _pollfds.size())
+		{
+			bool removed = false;
+			if (_pollfds[i].fd == _serverfd)
+			{
+				if (_pollfds[i].revents & POLLIN)
+					acceptClient();
+			}
+			else
+			{
+				if (_pollfds[i].revents & POLLOUT)
+					removed = flushClient(_pollfds[i].fd);
+				if (!removed && (_pollfds[i].revents & (POLLIN | POLLHUP | POLLERR)))
+					removed = readClient(_pollfds[i].fd);
+			}
+			if (!removed)
+				i++;
+		}
+	}
 }
 
 void Server::sendTo(Client &c, const std::string &line)
@@ -211,4 +229,53 @@ bool Server::flushClient(int fd)
 	}
 	it->second->cutBufferOut(n);
 	return false;
+}
+
+Channel	*Server::addChannel(const std::string &name)
+{
+	std::map<std::string, Channel *>::const_iterator	it = _channels.find(name);
+	if (it != _channels.end())
+		return (it->second);
+	Channel *channel = new Channel(name);
+	_channels[name] = channel;
+	return (channel);
+}
+
+void	Server::deleteChannel(const std::string &name) {
+	std::map<std::string, Channel *>::iterator	it = _channels.find(name);
+	if (it == _channels.end())
+		return ;
+	delete (it->second);
+	_channels.erase(it);
+}
+
+Channel	*Server::findChannel(const std::string &name) const {
+	std::map<std::string, Channel *>::const_iterator	it = _channels.find(name);
+	if (it == _channels.end())
+		return (NULL);
+	return (it->second);
+}
+
+Client	*Server::findClient(int fd) const {
+	std::map<int, Client *>::const_iterator it =  _clients.find(fd);
+	if (it == _clients.end())
+		return (NULL);
+	return (it->second);
+}
+const std::string &Server::getPassword() const
+{
+	return _password;
+}
+
+Client* Server::findClientByNick(const std::string &nick) const
+{
+    std::map<int, Client *>::const_iterator it = _clients.begin();
+
+    while (it != _clients.end())
+    {
+        if (it->second && it->second->getNick() == nick)
+            return it->second;
+        it++;
+    }
+    return NULL;
 }

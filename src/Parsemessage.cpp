@@ -1,9 +1,4 @@
-#include "Server.hpp"
-#include <sstream>
-#include <cctype>
-#include <iostream>
-#include <vector>
-#include <map>
+#include "Command.hpp"
 
 //void	printtarto(Message tartocitron)
 //{
@@ -55,45 +50,6 @@ bool parseMessage(const std::string &line, Message &msg)
 
 typedef void (*CmdHandler)(Server &, Client &, const Message &);
 
-void cmdNick(Server &srv, Client &client, const Message &msg)
-{
-	if (msg.params.empty())
-		return;
-
-	client.setNick(msg.params[0]);
-
-	std::cout << "dans NICK" << std::endl;
-	srv.sendTo(client, "DEBUG DE REPONSE :coucou");
-}
-
-void cmdUser(Server &Server, Client &client, const Message &msg)
-{
-	if (msg.params.size() < 4)
-		return;
-
-	client.setUser(msg.params[0]);
-	client.setRealname(msg.params[3]);
-	(void)Server;
-	std::cout << "dans USER" << std::endl;
-}
-void cmdPass(Server &Server, Client &client, const Message &msg)
-{
-	if (msg.params.empty())
-		return;
-	(void)client;
-	(void)Server;
-	std::cout << "dans PASS" << std::endl;
-}
-
-void cmdJoin(Server &Server, Client &client, const Message &msg)
-{
-	if (msg.params.empty())
-		return;
-	(void)client;
-	(void)Server;
-	std::cout << "dans JOIN" << std::endl;
-}
-
 void cmdPart(Server &Server, Client &client, const Message &msg)
 {
 	if (msg.params.empty())
@@ -129,16 +85,6 @@ void cmdPing(Server &Server, Client &client, const Message &msg)
 	(void)client;
 	(void)Server;
 	std::cout << "dans PING" << std::endl;
-}
-
-void cmdKick(Server &Server, Client &client, const Message &msg)
-{
-	if (msg.params.size() < 2)
-		return;
-
-	(void)client;
-	(void)Server;
-	std::cout << "dans KICK" << std::endl;
 }
 
 void cmdInvite(Server &Server, Client &client, const Message &msg)
