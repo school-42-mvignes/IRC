@@ -2,7 +2,6 @@
 
 static void	sendJoinmessages(Server &srv, Client &client, Channel *chan, const std::string &name)
 {
-//message pour tous
 	std::string names;
 	const std::set<int>	&members = chan->getMembers();
 	std::string	prefix = ":" + client.getNick() + "!" + client.getUser() + "@host JOIN " + name + "\r\n";
@@ -19,14 +18,14 @@ static void	sendJoinmessages(Server &srv, Client &client, Channel *chan, const s
 		names += m->getNick();
 	}
 	if (chan->getTopic().empty())
-		srv.sendTo(client, ":ircserv 331 " + client.getNick() + " " + name + " :No topic is set\r\n");
+		srv.sendTo(client, numeric(client, "331", name));
 	else
-		srv.sendTo(client, ":ircserv 332 " + client.getNick() + " " + name + " :" + chan->getTopic() + "\r\n");
-	srv.sendTo(client, ":ircserv 353 " + client.getNick() + " = " + name + " :" + names + "\r\n");
-	srv.sendTo(client, ":ircserv 366 " + client.getNick() + " " + name + " :End of /NAMES list\r\n");
+		srv.sendTo(client, numeric(client, "332", name, chan->getTopic()));
+	srv.sendTo(client, numeric(client, "353", "= " + name, names));
+	srv.sendTo(client, numeric(client, "366", name));
 }
 
-static void	sendJoinError(Server &srv, Client &client, const std::string name, memberReturn result)
+static void	sendJoinError(Server &srv, Client &client, const std::string &name, memberReturn result)
 {
 	switch (result)
 	{
@@ -34,15 +33,15 @@ static void	sendJoinError(Server &srv, Client &client, const std::string name, m
 			break;
 		
 		case CHANNEL_FULL:
-			srv.sendTo(client, ":ircserv 471 " + client.getNick() + " " + name + " :Cannot join channel (+l)\r\n");
+			srv.sendTo(client, numeric(client, "471", name));
 			break;
 
 		case MEMBER_INVITE_ONLY:
-			srv.sendTo(client, ":ircserv 473 " + client.getNick() + " " + name + " :Cannot join channel (+i)\r\n");
+			srv.sendTo(client, numeric(client, "473", name));
 			break;
 
 		case MEMBER_BAD_KEY:
-			srv.sendTo(client, ":ircserv 475 " + client.getNick() + " " + name + " :Cannot join channel (+k)\r\n");
+			srv.sendTo(client, numeric(client, "475", name));
 			break;
 
 		default:
@@ -54,7 +53,7 @@ static void	joinOne(Server &srv, Client &client, const std::string &name, std::s
 {
 	if (name.size() < 2 || name[0] != '#')
 	{
-		srv.sendTo(client, ":ircserv 403 " + client.getNick() + " " + name + " :No such channel\r\n");
+		srv.sendTo(client, numeric(client, "403", name));
 		return ;
 	}
 	int	fdclient = client.getFd();
@@ -77,31 +76,18 @@ static void	joinOne(Server &srv, Client &client, const std::string &name, std::s
 	sendJoinmessages(srv, client, chan, name);
 }
 
-static std::vector<std::string> split(const std::string &s, char sep)
-{
-	std::vector<std::string>	result;
-	std::istringstream			iss(s);
-	std::string					item;
-	
-	while(std::getline(iss, item, sep))
-		result.push_back(item);
-	return (result);
-}
-
 void cmdJoin(Server &srv, Client &client, const Message &msg)
 {
-	//initial checks
+	if (!client.isRegistered())
+	{
+		srv.sendTo(client, numeric(client, "451"));
+		return;
+	}
 	if (msg.params.empty())
 	{
 		srv.sendTo(client, numeric(client, "461", "JOIN"));
 		return;
 	}
-/* 	if (!client.isRegistered())
-	{
-		srv.sendTo(client, ":ircserv 451 " + client.getNick() + " :You have not registered\r\n");
-		return;
-	} */
-
 	std::vector<std::string> channels = split(msg.params[0], ',');
 	std::vector<std::string> keys;
 	if (msg.params.size() > 1)
