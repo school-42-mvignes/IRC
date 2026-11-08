@@ -50,15 +50,6 @@ bool parseMessage(const std::string &line, Message &msg)
 
 typedef void (*CmdHandler)(Server &, Client &, const Message &);
 
-void cmdPart(Server &Server, Client &client, const Message &msg)
-{
-	if (msg.params.empty())
-		return;
-	(void)client;
-	(void)Server;
-	std::cout << "dans PART" << std::endl;
-}
-
 void cmdPrivmsg(Server &Server, Client &client, const Message &msg)
 {
 	if (msg.params.size() < 2)
@@ -85,26 +76,6 @@ void cmdPing(Server &Server, Client &client, const Message &msg)
 	(void)client;
 	(void)Server;
 	std::cout << "dans PING" << std::endl;
-}
-
-void cmdInvite(Server &Server, Client &client, const Message &msg)
-{
-	if (msg.params.size() < 2)
-		return;
-
-	(void)client;
-	(void)Server;
-	std::cout << "dans INVITE" << std::endl;
-}
-
-void cmdTopic(Server &Server, Client &client, const Message &msg)
-{
-	if (msg.params.empty())
-		return;
-
-	(void)client;
-	(void)Server;
-	std::cout << "dans TOPIC" << std::endl;
 }
 
 void cmdMode(Server &Server, Client &client, const Message &msg)

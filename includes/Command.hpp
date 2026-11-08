@@ -10,13 +10,19 @@
 
 #include "Server.hpp"
 
-bool parseMessage(const std::string &line, Message &msg);
-bool parseCommand(Server &server, Client &client, Message &msg);
-void cmdJoin(Server &srv, Client &client, const Message &msg);
-void cmdKick(Server &Server, Client &client, const Message &msg);
-void cmdPass(Server &srv, Client &client, const Message &msg);
-void cmdNick(Server &srv, Client &client, const Message &msg);
-void cmdUser(Server &srv, Client &client, const Message &msg);
-std::string numeric(const Client &client, const std::string &code, const std::string &params = "", const std::string &text = "");
+bool	parseMessage(const std::string &line, Message &msg);
+bool	parseCommand(Server &server, Client &client, Message &msg);
+void	cmdJoin(Server &srv, Client &client, const Message &msg);
+void	cmdKick(Server &Server, Client &client, const Message &msg);
+void	cmdPass(Server &srv, Client &client, const Message &msg);
+void	cmdNick(Server &srv, Client &client, const Message &msg);
+void	cmdUser(Server &srv, Client &client, const Message &msg);
+void	cmdPart(Server &srv, Client &client, const Message &msg);
+void	cmdInvite(Server &srv, Client &client, const Message &msg);
+
+
+std::string	numeric(const Client &client, const std::string &code, const std::string &params = "", const std::string &text = "");
+std::vector<std::string> split(const std::string &s, char sep);
+
 
 # endif

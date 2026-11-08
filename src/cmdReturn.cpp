@@ -6,6 +6,9 @@ static const std::map<std::string, std::string> &replyTexts()
 
 	if (texts.empty())
 	{
+
+		texts["331"] = "No topic is set";
+		texts["366"] = "End of /NAMES List";
 		texts["401"] = "No such nick/channel";
 		texts["403"] = "No such channel";
 		texts["404"] = "Cannot send to channel";
