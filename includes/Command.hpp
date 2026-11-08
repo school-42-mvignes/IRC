@@ -19,6 +19,7 @@ void	cmdNick(Server &srv, Client &client, const Message &msg);
 void	cmdUser(Server &srv, Client &client, const Message &msg);
 void	cmdPart(Server &srv, Client &client, const Message &msg);
 void	cmdInvite(Server &srv, Client &client, const Message &msg);
+void	cmdTopic(Server &srv, Client &client, const Message &msg);
 
 
 std::string	numeric(const Client &client, const std::string &code, const std::string &params = "", const std::string &text = "");

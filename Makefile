@@ -12,6 +12,9 @@ SRCS		= main.cpp \
 			  src/CmdKick.cpp \
 			  src/CmdAuth.cpp \
 			  src/CmdUtils.cpp \
+			  src/CmdTopic.cpp \
+			  src/CmdPart.cpp \
+			  src/CmdInvite.cpp \
 			  src/CmdReturn.cpp
 
 HEADERS		= includes/Server.hpp \
