@@ -41,17 +41,6 @@ bool parseMessage(const std::string &line, Message &msg)
 
 typedef void (*CmdHandler)(Server &, Client &, const Message &);
 
-void cmdPrivmsg(Server &Server, Client &client, const Message &msg)
-{
-	if (msg.params.size() < 2)
-		return;
-
-	(void)client;
-	(void)Server;
-	std::cout << "dans PRIVMSG" << std::endl;
-}
-
-
 void cmdQuit(Server &srv, Client &client, const Message &msg)
 {
 	std::string reason = "Client Quit";
@@ -64,7 +53,7 @@ void cmdQuit(Server &srv, Client &client, const Message &msg)
 	std::map<std::string, Channel *> &channels = srv.getChannels();
 
 	for (std::map<std::string, Channel *>::iterator it = channels.begin();
-		it != channels.end(); ++it)
+		it != channels.end(); it++)
 	{
 		if (it->second->isMember(client.getFd()))
 		{

@@ -14,10 +14,10 @@ Server::~Server()
 {
 	if (_serverfd != -1)
 		close(_serverfd);
-	for (std::map<std::string, Channel *>::iterator it = _channels.begin(); it != _channels.end(); ++it)
+	for (std::map<std::string, Channel *>::iterator it = _channels.begin(); it != _channels.end(); it++)
 		delete (it->second);
 	_channels.clear();
-	for (std::map<int, Client *>::iterator	it = _clients.begin(); it != _clients.end(); ++it)
+	for (std::map<int, Client *>::iterator	it = _clients.begin(); it != _clients.end(); it++)
 		delete (it->second);
 	_clients.clear();
 }
@@ -115,13 +115,13 @@ void	Server::removeClient(int fd) {
 
 	// retirer des channels !!!! + vérifier si le channel est encore rempli ou non
 	std::vector<std::string>	toDelete;
-	for (std::map<std::string, Channel *>::iterator it = _channels.begin(); it != _channels.end(); ++it)
+	for (std::map<std::string, Channel *>::iterator it = _channels.begin(); it != _channels.end(); it++)
 	{
 		it->second->removeMember(fd);
 		if (it->second->isEmpty())
 			toDelete.push_back(it->first);
 	}
-	for (std::vector<std::string>::iterator itd = toDelete.begin(); itd != toDelete.end(); ++itd)
+	for (std::vector<std::string>::iterator itd = toDelete.begin(); itd != toDelete.end(); itd++)
 		deleteChannel(*itd);
 
 	// delete du pointeur
@@ -233,7 +233,7 @@ void	Server::run()
 		std::vector<int> toRemove;
 
 		for (std::map<int, Client *>::iterator it = _clients.begin();
-			it != _clients.end(); ++it)
+			it != _clients.end(); it++)
 		{
 			if (it->second->getToDisconnect()
 				&& it->second->isBufferOutEmpty())

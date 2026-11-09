@@ -15,7 +15,9 @@ SRCS		= main.cpp \
 			  src/CmdTopic.cpp \
 			  src/CmdPart.cpp \
 			  src/CmdInvite.cpp \
-			  src/CmdReturn.cpp
+			  src/CmdReturn.cpp \
+			  src/CmdPrivmsg.cpp \
+			  src/CmdNick.cpp
 
 HEADERS		= includes/Server.hpp \
 			  includes/Client.hpp \
