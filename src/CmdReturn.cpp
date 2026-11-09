@@ -20,7 +20,9 @@ static const std::map<std::string, std::string> &replyTexts()
 		texts["443"] = "is already on channel";
 		texts["451"] = "You have not registered";
 		texts["461"] = "Not enough parameters";
+		texts["467"] = "Channel key already set";
 		texts["471"] = "Cannot join channel (+l)";
+		texts["472"] = "is unknown mode char to me";
 		texts["473"] = "Cannot join channel (+i)";
 		texts["475"] = "Cannot join channel (+k)";
 		texts["482"] = "You're not channel operator";

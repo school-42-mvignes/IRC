@@ -78,16 +78,6 @@ void cmdPing(Server &Server, Client &client, const Message &msg)
 	std::cout << "dans PING" << std::endl;
 }
 
-void cmdMode(Server &Server, Client &client, const Message &msg)
-{
-	if (msg.params.size() < 2)
-		return;
-
-	(void)client;
-	(void)Server;
-	std::cout << "dans MODE" << std::endl;
-}
-
 bool parseCommand(Server &server, Client &client, Message &msg)
 {
 	static std::map<std::string, CmdHandler> cmds;

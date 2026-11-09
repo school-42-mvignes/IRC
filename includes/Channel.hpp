@@ -68,6 +68,7 @@ public:
 	bool				getModet() const ;
 	bool				getModek() const;
 	int					getModel() const;
+	std::string			getPassw() const;
 	const std::set<int>	&getMembers() const;
 	void				setTopic(const std::string & name);
 	void				setModei(bool what);

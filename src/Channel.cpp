@@ -112,6 +112,11 @@ int	Channel::getModel() const
 	return (_model);
 }
 
+std::string	Channel::getPassw() const
+{
+	return (_passwordk);
+}
+
 const	std::set<int>	&Channel::getMembers() const
 {
 	return (_members);
@@ -139,6 +144,7 @@ void	Channel::setModek(bool what, const std::string & password)
 	else
 		_passwordk.clear();
 }
+
 void	Channel::setModel(int max)
 {
 	_model = max;

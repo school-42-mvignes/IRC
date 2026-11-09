@@ -20,10 +20,11 @@ void	cmdUser(Server &srv, Client &client, const Message &msg);
 void	cmdPart(Server &srv, Client &client, const Message &msg);
 void	cmdInvite(Server &srv, Client &client, const Message &msg);
 void	cmdTopic(Server &srv, Client &client, const Message &msg);
-
+void	cmdMode(Server &srv, Client &client, const Message &msg);
 
 std::string	numeric(const Client &client, const std::string &code, const std::string &params = "", const std::string &text = "");
 std::vector<std::string> split(const std::string &s, char sep);
+void	sendMessToMembers(Server &srv, Client &client, Channel *chan, std::string c, bool sign, const std::string &arg = "");
 
 
 # endif
