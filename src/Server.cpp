@@ -143,6 +143,14 @@ void	Server::removeClient(int fd) {
 	}
 }
 
+//void	printtarto(Message tartocitron)
+//{
+//	std::cout << "prefix  : [" << tartocitron.prefix << "]\n";
+//	std::cout << "command : [" << tartocitron.command << "]\n";
+//	for (size_t i = 0; i < tartocitron.params.size(); i++)
+//		std::cout << "param " << i << " : [" << tartocitron.params[i] << "]\n";
+//}
+
 bool	Server::readClient(int fd)
 {
 	std::map<int, Client *>::iterator it = _clients.find(fd);
@@ -169,10 +177,13 @@ bool	Server::readClient(int fd)
 
 		clientBuf.erase(0, pos + 1);
 
+		if (line.find_first_not_of(" \t") == std::string::npos)
+			continue;
+
 		Message msg;
 		if (parseMessage(line, msg) && parseCommand(*this, *it->second, msg))
 		{
-
+			// printtarto(msg);
 			std::cout << msg.command << std::endl;
 			std::cout.write(buf, n);
 		}
@@ -194,7 +205,12 @@ void	Server::run()
 				_pollfds[k].events |= POLLOUT;
 		}
 		if (poll(&_pollfds[0], _pollfds.size(), -1) == -1)
+		{
+			if (errno == EINTR)
+				continue;
+			std::cerr << "Error: poll()" << std::endl;
 			break;
+		}
 		size_t i = 0;
 		while (i < _pollfds.size())
 		{
@@ -301,6 +317,11 @@ Client* Server::findClientByNick(const std::string &nick) const
 }
 
 std::map<std::string, Channel *> &Server::getChannels()
+{
+	return _channels;
+}
+
+const std::map<std::string, Channel *> &Server::getChannels() const
 {
 	return _channels;
 }

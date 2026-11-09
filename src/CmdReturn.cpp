@@ -12,6 +12,7 @@ static const std::map<std::string, std::string> &replyTexts()
 		texts["401"] = "No such nick/channel";
 		texts["403"] = "No such channel";
 		texts["404"] = "Cannot send to channel";
+		texts["409"] = "No origin specified";
 		texts["411"] = "No recipient given (PRIVMSG)";
 		texts["412"] = "No text to send";
 		texts["421"] = "Unknown command";

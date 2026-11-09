@@ -1,14 +1,5 @@
 #include "Command.hpp"
 
-//void	printtarto(Message tartocitron)
-//{
-//	std::cout << "prefix  : [" << tartocitron.prefix << "]\n";
-//	std::cout << "command : [" << tartocitron.command << "]\n";
-//	for (size_t i = 0; i < tartocitron.params.size(); i++)
-//		std::cout << "param " << i << " : [" << tartocitron.params[i] << "]\n";
-
-//}
-
 bool parseMessage(const std::string &line, Message &msg)
 {
 	msg.prefix.clear();
@@ -96,14 +87,14 @@ void cmdQuit(Server &srv, Client &client, const Message &msg)
 }
 
 
-void cmdPing(Server &Server, Client &client, const Message &msg)
+void cmdPing(Server &srv, Client &client, const Message &msg)
 {
 	if (msg.params.empty())
+	{
+		srv.sendTo(client, numeric(client, "409", "", "No origin specified"));
 		return;
-
-	(void)client;
-	(void)Server;
-	std::cout << "dans PING" << std::endl;
+	}
+	srv.sendTo(client, "PONG ircserv :" + msg.params[0]);
 }
 
 void cmdMode(Server &Server, Client &client, const Message &msg)
@@ -114,6 +105,13 @@ void cmdMode(Server &Server, Client &client, const Message &msg)
 	(void)client;
 	(void)Server;
 	std::cout << "dans MODE" << std::endl;
+}
+
+void cmdPong(Server &srv, Client &client, const Message &msg)
+{
+    (void)srv;
+    (void)client;
+    (void)msg;
 }
 
 bool parseCommand(Server &server, Client &client, Message &msg)
@@ -134,14 +132,15 @@ bool parseCommand(Server &server, Client &client, Message &msg)
 		cmds["INVITE"]  = &cmdInvite;
 		cmds["TOPIC"]   = &cmdTopic;
 		cmds["MODE"]    = &cmdMode;
+		cmds["PONG"] = &cmdPong;
 	}
 
 	std::map<std::string, CmdHandler>::iterator it = cmds.find(msg.command);
 
 	if (it == cmds.end())
 	{
-		std::cerr << msg.command << " :Unknown command\n";
-		return false;
+		server.sendTo(client, numeric(client, "421", msg.command));
+		return true;
 	}
 	if (!client.isRegistered() && msg.command != "PASS" && msg.command != "NICK"
 		&& msg.command != "USER" && msg.command != "QUIT")

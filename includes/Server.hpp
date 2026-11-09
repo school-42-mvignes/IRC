@@ -18,6 +18,7 @@
 #include <string>
 #include <vector>
 #include <map>
+#include <cerrno>
 
 #include "Client.hpp"
 #include "Channel.hpp"
@@ -69,6 +70,8 @@ public:
 
 	static void sigHandler(int);
 	std::map<std::string, Channel *> &getChannels();
+
+	const std::map<std::string, Channel *> &getChannels() const;
 };
 
 # endif

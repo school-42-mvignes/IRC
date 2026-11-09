@@ -5,7 +5,6 @@ static void	sendPartmessages(Server &srv, Client &client, Channel *chan, const s
 	std::string line = ":" + client.getNick() + "!" + client.getUser() + "@host PART " + chan->getName();
 	if (!reason.empty())
 		line += " :" + reason;
-	line += "\r\n";
 	const std::set<int>	&members = chan->getMembers();
 	for (std::set<int>::const_iterator cit = members.begin(); cit != members.end(); ++cit) 
 	{

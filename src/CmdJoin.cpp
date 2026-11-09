@@ -4,7 +4,7 @@ static void	sendJoinmessages(Server &srv, Client &client, Channel *chan, const s
 {
 	std::string names;
 	const std::set<int>	&members = chan->getMembers();
-	std::string	prefix = ":" + client.getNick() + "!" + client.getUser() + "@host JOIN " + name + "\r\n";
+	std::string	prefix = ":" + client.getNick() + "!" + client.getUser() + "@host JOIN " + name;
 	for (std::set<int>::const_iterator cit = members.begin(); cit != members.end(); ++cit) 
 	{
 		Client	*m = srv.findClient(*cit);
