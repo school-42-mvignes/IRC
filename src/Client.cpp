@@ -1,6 +1,6 @@
 #include "Client.hpp"
 
-Client::Client (int fd) : _fd(fd), _passOk(false), _welcomed(false)
+Client::Client (int fd) : _fd(fd), _passOk(false), _welcomed(false), _toDisconnect(false)
 {
 	std::cout << "Client connected, fd: " << fd << std::endl;
 }
@@ -98,4 +98,14 @@ bool Client::getWelcomed() const
 void Client::setWelcomed(bool state)
 {
 	this->_welcomed = state;
+}
+
+bool Client::getToDisconnect() const
+{
+	return _toDisconnect;
+}
+
+void Client::setToDisconnect(bool state)
+{
+	this->_toDisconnect = state;
 }

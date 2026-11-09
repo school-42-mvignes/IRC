@@ -21,6 +21,8 @@ void	cmdPart(Server &srv, Client &client, const Message &msg);
 void	cmdInvite(Server &srv, Client &client, const Message &msg);
 void	cmdTopic(Server &srv, Client &client, const Message &msg);
 void	cmdMode(Server &srv, Client &client, const Message &msg);
+void	cmdPrivmsg(Server &srv, Client &client, const Message &msg);
+void	tryWelcome(Server &srv, Client &client);
 
 std::string	numeric(const Client &client, const std::string &code, const std::string &params = "", const std::string &text = "");
 std::vector<std::string> split(const std::string &s, char sep);

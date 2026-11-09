@@ -44,6 +44,6 @@ void cmdInvite(Server &srv, Client &client, const Message &msg)
 		return ;
 	}
 	chan->addInvited(fdtarget);
-	srv.sendTo(*target, ":" + client.getNick() + "!" + client.getUser() + "@host INVITE " + targetNick  + " " + chan->getName() + "\r\n" );
+	srv.sendTo(*target, ":" + client.getNick() + "!" + client.getUser() + "@host INVITE " + targetNick  + " " + chan->getName());
 	srv.sendTo(client, numeric(client, "341", targetNick + " " + channel));
 }

@@ -1,6 +1,6 @@
 #include "Command.hpp"
 
-static void tryWelcome(Server &srv, Client &client)
+void tryWelcome(Server &srv, Client &client)
 {
 	if (client.isRegistered() && !client.getWelcomed())
 	{
@@ -28,32 +28,10 @@ void	cmdPass(Server &srv, Client &client, const Message &msg)
 	if (msg.params[0] != srv.getPassword())
 	{
 		srv.sendTo(client, numeric(client, "464", "", "Password incorrect"));
+		client.setToDisconnect(true);
 		return;
 	}
 	client.setPassOk(true);
-	tryWelcome(srv, client);
-}
-
-void cmdNick(Server &srv, Client &client, const Message &msg)
-{
-	if (msg.params.empty())
-	{
-		srv.sendTo(client, numeric(client, "431", "", "No nickname given"));
-		return;
-	}
-	const std::string &nick = msg.params[0];
-	if (nick.empty() || nick[0] == '#' || nick[0] == ':')
-	{
-		srv.sendTo(client, numeric(client, "432", nick, "Erroneous nickname"));
-		return;
-	}
-	Client *other = srv.findClientByNick(nick);
-	if (other != NULL && other != &client)
-	{
-		srv.sendTo(client, numeric(client, "433", nick, "Nickname is already in use"));
-		return;
-	}
-	client.setNick(nick);
 	tryWelcome(srv, client);
 }
 

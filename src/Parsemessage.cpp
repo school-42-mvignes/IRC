@@ -1,14 +1,5 @@
 #include "Command.hpp"
 
-//void	printtarto(Message tartocitron)
-//{
-//	std::cout << "prefix  : [" << tartocitron.prefix << "]\n";
-//	std::cout << "command : [" << tartocitron.command << "]\n";
-//	for (size_t i = 0; i < tartocitron.params.size(); i++)
-//		std::cout << "param " << i << " : [" << tartocitron.params[i] << "]\n";
-
-//}
-
 bool parseMessage(const std::string &line, Message &msg)
 {
 	msg.prefix.clear();
@@ -50,32 +41,59 @@ bool parseMessage(const std::string &line, Message &msg)
 
 typedef void (*CmdHandler)(Server &, Client &, const Message &);
 
-void cmdPrivmsg(Server &Server, Client &client, const Message &msg)
+void cmdQuit(Server &srv, Client &client, const Message &msg)
+{
+	std::string reason = "Client Quit";
+
+	if (!msg.params.empty())
+		reason = msg.params[0];
+
+	std::string quitMsg = ":" + client.getNick() + "!" + client.getUser() + "@host QUIT :" + reason;
+	
+	std::map<std::string, Channel *> &channels = srv.getChannels();
+
+	for (std::map<std::string, Channel *>::iterator it = channels.begin();
+		it != channels.end(); it++)
+	{
+		if (it->second->isMember(client.getFd()))
+		{
+			const std::set<int> &members = it->second->getMembers();
+
+			for (std::set<int>::const_iterator mit = members.begin();
+				mit != members.end(); ++mit)
+			{
+				if (*mit == client.getFd())
+					continue;
+
+				Client *member = srv.findClient(*mit);
+				if (member)
+					srv.sendTo(*member, quitMsg);
+			}
+		}
+	}
+	srv.sendTo(client, "ERROR :Closing Link: " + reason);
+	client.setToDisconnect(true);
+}
+
+
+void cmdPing(Server &srv, Client &client, const Message &msg)
+{
+	if (msg.params.empty())
+	{
+		srv.sendTo(client, numeric(client, "409", "", "No origin specified"));
+		return;
+	}
+	srv.sendTo(client, "PONG ircserv :" + msg.params[0]);
+}
+
+void cmdMode(Server &Server, Client &client, const Message &msg)
 {
 	if (msg.params.size() < 2)
 		return;
 
 	(void)client;
 	(void)Server;
-	std::cout << "dans PRIVMSG" << std::endl;
-}
-
-void cmdQuit(Server &Server, Client &client, const Message &msg)
-{
-	(void)client;
-	(void)msg;
-	(void)Server;
-	std::cout << "dans QUIT" << std::endl;
-}
-
-void cmdPing(Server &Server, Client &client, const Message &msg)
-{
-	if (msg.params.empty())
-		return;
-
-	(void)client;
-	(void)Server;
-	std::cout << "dans PING" << std::endl;
+	std::cout << "dans MODE" << std::endl;
 }
 
 bool parseCommand(Server &server, Client &client, Message &msg)
@@ -96,14 +114,15 @@ bool parseCommand(Server &server, Client &client, Message &msg)
 		cmds["INVITE"]  = &cmdInvite;
 		cmds["TOPIC"]   = &cmdTopic;
 		cmds["MODE"]    = &cmdMode;
+		cmds["PONG"] = &cmdPong;
 	}
 
 	std::map<std::string, CmdHandler>::iterator it = cmds.find(msg.command);
 
 	if (it == cmds.end())
 	{
-		std::cerr << msg.command << " :Unknown command\n";
-		return false;
+		server.sendTo(client, numeric(client, "421", msg.command));
+		return true;
 	}
 	if (!client.isRegistered() && msg.command != "PASS" && msg.command != "NICK"
 		&& msg.command != "USER" && msg.command != "QUIT")

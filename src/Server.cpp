@@ -1,16 +1,23 @@
 #include "../includes/Server.hpp"
 #include "Command.hpp"
 
+volatile sig_atomic_t Server::_stop = 0;
+
+void Server::sigHandler(int)
+{
+	_stop = 1;
+}
+
 Server::Server(int port, const std::string &password) : _port(port), _password(password), _serverfd(-1) {}
 
 Server::~Server()
 {
 	if (_serverfd != -1)
 		close(_serverfd);
-	for (std::map<std::string, Channel *>::iterator it = _channels.begin(); it != _channels.end(); ++it)
+	for (std::map<std::string, Channel *>::iterator it = _channels.begin(); it != _channels.end(); it++)
 		delete (it->second);
 	_channels.clear();
-	for (std::map<int, Client *>::iterator	it = _clients.begin(); it != _clients.end(); ++it)
+	for (std::map<int, Client *>::iterator	it = _clients.begin(); it != _clients.end(); it++)
 		delete (it->second);
 	_clients.clear();
 }
@@ -37,6 +44,8 @@ bool	Server::parsePort(const char *str, int &port)
 bool	Server::init()
 {
 	signal(SIGPIPE, SIG_IGN);
+	signal(SIGINT, &Server::sigHandler);
+	signal(SIGTERM, &Server::sigHandler);
 	_serverfd = socket(AF_INET, SOCK_STREAM, 0);
 	if (_serverfd == -1) 
 	{
@@ -106,13 +115,13 @@ void	Server::removeClient(int fd) {
 
 	// retirer des channels !!!! + vérifier si le channel est encore rempli ou non
 	std::vector<std::string>	toDelete;
-	for (std::map<std::string, Channel *>::iterator it = _channels.begin(); it != _channels.end(); ++it)
+	for (std::map<std::string, Channel *>::iterator it = _channels.begin(); it != _channels.end(); it++)
 	{
 		it->second->removeMember(fd);
 		if (it->second->isEmpty())
 			toDelete.push_back(it->first);
 	}
-	for (std::vector<std::string>::iterator itd = toDelete.begin(); itd != toDelete.end(); ++itd)
+	for (std::vector<std::string>::iterator itd = toDelete.begin(); itd != toDelete.end(); itd++)
 		deleteChannel(*itd);
 
 	// delete du pointeur
@@ -134,6 +143,14 @@ void	Server::removeClient(int fd) {
 	}
 }
 
+//void	printtarto(Message tartocitron)
+//{
+//	std::cout << "prefix  : [" << tartocitron.prefix << "]\n";
+//	std::cout << "command : [" << tartocitron.command << "]\n";
+//	for (size_t i = 0; i < tartocitron.params.size(); i++)
+//		std::cout << "param " << i << " : [" << tartocitron.params[i] << "]\n";
+//}
+
 bool	Server::readClient(int fd)
 {
 	std::map<int, Client *>::iterator it = _clients.find(fd);
@@ -151,9 +168,7 @@ bool	Server::readClient(int fd)
 	std::string &clientBuf = it->second->getBuf();
 	size_t pos;
 
-	// POSSIBILITE DE CRASH A GERER SI LE CLIENT EST VIRÉ/S'EST DECONNECTÉ DONC MAYBE BOOLEEN POUR TO-DISCONNECT !!
-
-	while ((pos = clientBuf.find('\n')) != std::string::npos)
+	while (!it->second->getToDisconnect() && (pos = clientBuf.find('\n')) != std::string::npos)
 	{
 		std::string line = clientBuf.substr(0, pos);
 
@@ -162,10 +177,13 @@ bool	Server::readClient(int fd)
 
 		clientBuf.erase(0, pos + 1);
 
+		if (line.find_first_not_of(" \t") == std::string::npos)
+			continue;
+
 		Message msg;
 		if (parseMessage(line, msg) && parseCommand(*this, *it->second, msg))
 		{
-
+			// printtarto(msg);
 			std::cout << msg.command << std::endl;
 			std::cout.write(buf, n);
 		}
@@ -177,7 +195,7 @@ bool	Server::readClient(int fd)
 
 void	Server::run()
 {
-	while (true)
+	while (!_stop)
 	{
 		for (size_t k = 1; k < _pollfds.size(); k++)
 		{
@@ -187,7 +205,12 @@ void	Server::run()
 				_pollfds[k].events |= POLLOUT;
 		}
 		if (poll(&_pollfds[0], _pollfds.size(), -1) == -1)
+		{
+			if (errno == EINTR)
+				continue;
+			std::cerr << "Error: poll()" << std::endl;
 			break;
+		}
 		size_t i = 0;
 		while (i < _pollfds.size())
 		{
@@ -207,6 +230,20 @@ void	Server::run()
 			if (!removed)
 				i++;
 		}
+		std::vector<int> toRemove;
+
+		for (std::map<int, Client *>::iterator it = _clients.begin();
+			it != _clients.end(); it++)
+		{
+			if (it->second->getToDisconnect()
+				&& it->second->isBufferOutEmpty())
+			{
+				toRemove.push_back(it->first);
+			}
+		}
+
+		for (size_t j = 0; j < toRemove.size(); j++)
+			removeClient(toRemove[j]);
 	}
 }
 
@@ -277,4 +314,14 @@ Client* Server::findClientByNick(const std::string &nick) const
 		it++;
 	}
 	return NULL;
+}
+
+std::map<std::string, Channel *> &Server::getChannels()
+{
+	return _channels;
+}
+
+const std::map<std::string, Channel *> &Server::getChannels() const
+{
+	return _channels;
 }
