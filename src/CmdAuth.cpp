@@ -28,6 +28,7 @@ void	cmdPass(Server &srv, Client &client, const Message &msg)
 	if (msg.params[0] != srv.getPassword())
 	{
 		srv.sendTo(client, numeric(client, "464", "", "Password incorrect"));
+		client.setToDisconnect(true);
 		return;
 	}
 	client.setPassOk(true);

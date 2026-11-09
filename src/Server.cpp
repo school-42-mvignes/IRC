@@ -1,6 +1,13 @@
 #include "../includes/Server.hpp"
 #include "Command.hpp"
 
+volatile sig_atomic_t Server::_stop = 0;
+
+void Server::sigHandler(int)
+{
+	_stop = 1;
+}
+
 Server::Server(int port, const std::string &password) : _port(port), _password(password), _serverfd(-1) {}
 
 Server::~Server()
@@ -37,6 +44,8 @@ bool	Server::parsePort(const char *str, int &port)
 bool	Server::init()
 {
 	signal(SIGPIPE, SIG_IGN);
+	signal(SIGINT, &Server::sigHandler);
+	signal(SIGTERM, &Server::sigHandler);
 	_serverfd = socket(AF_INET, SOCK_STREAM, 0);
 	if (_serverfd == -1) 
 	{
@@ -151,9 +160,7 @@ bool	Server::readClient(int fd)
 	std::string &clientBuf = it->second->getBuf();
 	size_t pos;
 
-	// POSSIBILITE DE CRASH A GERER SI LE CLIENT EST VIRÉ/S'EST DECONNECTÉ DONC MAYBE BOOLEEN POUR TO-DISCONNECT !!
-
-	while ((pos = clientBuf.find('\n')) != std::string::npos)
+	while (!it->second->getToDisconnect() && (pos = clientBuf.find('\n')) != std::string::npos)
 	{
 		std::string line = clientBuf.substr(0, pos);
 
@@ -177,7 +184,7 @@ bool	Server::readClient(int fd)
 
 void	Server::run()
 {
-	while (true)
+	while (!_stop)
 	{
 		for (size_t k = 1; k < _pollfds.size(); k++)
 		{
@@ -207,6 +214,20 @@ void	Server::run()
 			if (!removed)
 				i++;
 		}
+		std::vector<int> toRemove;
+
+		for (std::map<int, Client *>::iterator it = _clients.begin();
+			it != _clients.end(); ++it)
+		{
+			if (it->second->getToDisconnect()
+				&& it->second->isBufferOutEmpty())
+			{
+				toRemove.push_back(it->first);
+			}
+		}
+
+		for (size_t j = 0; j < toRemove.size(); j++)
+			removeClient(toRemove[j]);
 	}
 }
 
@@ -277,4 +298,9 @@ Client* Server::findClientByNick(const std::string &nick) const
 		it++;
 	}
 	return NULL;
+}
+
+std::map<std::string, Channel *> &Server::getChannels()
+{
+	return _channels;
 }

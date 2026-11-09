@@ -42,6 +42,9 @@ private:
 
 	Server(const Server &);
 	Server	&operator=(const Server &);
+
+	static volatile sig_atomic_t _stop;
+
 public:
 	Server(int port, const std::string &password);
 	~Server();
@@ -63,6 +66,9 @@ public:
 	Channel	*findChannel(const std::string &name) const;
 
 	Client *findClientByNick(const std::string &nick) const;
+
+	static void sigHandler(int);
+	std::map<std::string, Channel *> &getChannels();
 };
 
 # endif

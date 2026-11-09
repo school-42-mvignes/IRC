@@ -19,6 +19,7 @@ private:
 	std::string	_bufferout;
 	bool		_passOk;
 	bool		_welcomed;
+	bool _toDisconnect;
 
 	Client(const Client &);
 	Client  &operator=(const Client &);
@@ -49,6 +50,9 @@ public:
 
 	bool getWelcomed() const;
 	void setWelcomed(bool state);
+
+	bool getToDisconnect() const;
+	void setToDisconnect(bool state);
 };
 
 # endif

@@ -60,13 +60,41 @@ void cmdPrivmsg(Server &Server, Client &client, const Message &msg)
 	std::cout << "dans PRIVMSG" << std::endl;
 }
 
-void cmdQuit(Server &Server, Client &client, const Message &msg)
+
+void cmdQuit(Server &srv, Client &client, const Message &msg)
 {
-	(void)client;
-	(void)msg;
-	(void)Server;
-	std::cout << "dans QUIT" << std::endl;
+	std::string reason = "Client Quit";
+
+	if (!msg.params.empty())
+		reason = msg.params[0];
+
+	std::string quitMsg = ":" + client.getNick() + "!" + client.getUser() + "@host QUIT :" + reason;
+	
+	std::map<std::string, Channel *> &channels = srv.getChannels();
+
+	for (std::map<std::string, Channel *>::iterator it = channels.begin();
+		it != channels.end(); ++it)
+	{
+		if (it->second->isMember(client.getFd()))
+		{
+			const std::set<int> &members = it->second->getMembers();
+
+			for (std::set<int>::const_iterator mit = members.begin();
+				mit != members.end(); ++mit)
+			{
+				if (*mit == client.getFd())
+					continue;
+
+				Client *member = srv.findClient(*mit);
+				if (member)
+					srv.sendTo(*member, quitMsg);
+			}
+		}
+	}
+	srv.sendTo(client, "ERROR :Closing Link: " + reason);
+	client.setToDisconnect(true);
 }
+
 
 void cmdPing(Server &Server, Client &client, const Message &msg)
 {

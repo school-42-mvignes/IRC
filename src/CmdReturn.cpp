@@ -47,5 +47,5 @@ std::string	numeric(const Client &client, const std::string &code, const std::st
 	}
 	if (!message.empty())
 		line += " :" + message;
-	return (line + "\r\n");
+	return (line);
 }
