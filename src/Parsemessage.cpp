@@ -86,14 +86,11 @@ void cmdPing(Server &srv, Client &client, const Message &msg)
 	srv.sendTo(client, "PONG ircserv :" + msg.params[0]);
 }
 
-void cmdMode(Server &Server, Client &client, const Message &msg)
+void cmdPong(Server &srv, Client &client, const Message &msg)
 {
-	if (msg.params.size() < 2)
-		return;
-
-	(void)client;
-	(void)Server;
-	std::cout << "dans MODE" << std::endl;
+    (void)srv;
+    (void)client;
+    (void)msg;
 }
 
 bool parseCommand(Server &server, Client &client, Message &msg)
