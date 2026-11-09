@@ -8,7 +8,7 @@ static void	changetopic(Server &srv, Client &client, Channel *chan, const std::s
 		return;
 	}
 	chan->setTopic(topic);
-	std::string line = ":" + client.getNick() + "!" + client.getUser() + "@host TOPIC " + chan->getName() + " :" + topic + "\r\n";
+	std::string line = ":" + client.getNick() + "!" + client.getUser() + "@host TOPIC " + chan->getName() + " :" + topic;
 	const std::set<int>	&members = chan->getMembers();
 	for (std::set<int>::const_iterator cit = members.begin(); cit != members.end(); ++cit) 
 	{
