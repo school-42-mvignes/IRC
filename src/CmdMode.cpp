@@ -142,6 +142,28 @@ void	execMode(Server &srv, Client &client, Channel *chan, std::vector<std::strin
 	}
 }
 
+void	displayMode(Server &srv, Client &client, Channel *chan)
+{
+	std::string line = ":server 324 " + client.getNick() + " " + chan->getName() + " ";
+	std::string param;
+	if (chan->getModei())
+		param += "i";
+	if (chan->getModet())
+		param += "t";
+	if (chan->getModek())
+		param += "k";
+	if (chan->getModel() > 0)
+		param += "l";
+	if (chan->getModek())
+		param += " " + chan->getPassw();
+	if (chan->getModel())
+		param += " " + chan->getModel();
+	if (!param.empty())
+		line += "+" + param;
+	line += "\r\n";
+	srv.sendTo(client, line);
+}
+
 void	cmdMode(Server &srv, Client &client, const Message &msg)
 {
 	if (!client.isRegistered())
@@ -172,6 +194,8 @@ void	cmdMode(Server &srv, Client &client, const Message &msg)
 		srv.sendTo(client, numeric(client, "482", channel));
 		return ;
 	}
+	if (msg.params.size() == 1)
+		displayMode(srv, client, chan);
 	std::vector<std::string> params = msg.params;
 	execMode(srv, client, chan, params);
 }
