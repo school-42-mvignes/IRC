@@ -26,7 +26,7 @@ void	tryWelcome(Server &srv, Client &client);
 
 std::string	numeric(const Client &client, const std::string &code, const std::string &params = "", const std::string &text = "");
 std::vector<std::string> split(const std::string &s, char sep);
-void	sendMessToMembers(Server &srv, Client &client, Channel *chan, const std::string &c,, bool sign, const std::string &arg = "");
+void	sendMessToMembers(Server &srv, Client &client, Channel *chan, const std::string &c, bool sign, const std::string &arg = "");
 
 
 # endif
