@@ -1,6 +1,6 @@
 #include "Command.hpp"
 
-void	sendMessToMembers(Server &srv, Client &client, Channel *chan, std::string c, bool sign, const std::string &arg)
+void	sendMessToMembers(Server &srv, Client &client, Channel *chan, const std::string &c, bool sign, const std::string &arg)
 {
 	std::string line = ":" + client.getNick() + "!" + client.getUser() + "@host MODE " + chan->getName();
 	if (sign)
@@ -20,30 +20,36 @@ void	sendMessToMembers(Server &srv, Client &client, Channel *chan, std::string c
 	}
 }
 
-void	manage_modek(Server &srv, Client &client, Channel *chan, std::string &arg, bool sign)
+static void	manage_modek(Server &srv, Client &client, Channel *chan, const std::string &arg, bool sign)
 {
 	std::string channel = chan->getName();
-	if (sign == true && chan->getModek() == true)
+	if	(arg.empty())
+	{
+		srv.sendTo(client, numeric(client, "461", "MODE"));
+		return ;
+	}
+	if (sign && chan->getModek())
 	{
 		srv.sendTo(client, numeric(client, "467", channel));
 		return ;
 	}
-	else if (sign == true)
-		chan->setModek(sign, arg);
-	else if (sign == false)
+	else if (sign)
+		chan->setModek(true, arg);
+	else if (!sign)
 	{
+		if (!chan->getModek())
+			return;
 		if (arg != chan->getPassw()) 
 		{
 			srv.sendTo(client, numeric(client, "475", channel));
 			return ;
 		}
-		else
-			chan->setModek(sign, arg);
+		chan->setModek(false, "");
 	}
 	sendMessToMembers(srv, client, chan, "k", sign, arg);
 }
 
-void	manage_modeo(Server &srv, Client &client, Channel *chan, std::string &arg, bool sign)
+static void	manage_modeo(Server &srv, Client &client, Channel *chan, const std::string &arg, bool sign)
 {
 	Client *target = srv.findClientByNick(arg);
 	if (target == NULL)
@@ -57,40 +63,49 @@ void	manage_modeo(Server &srv, Client &client, Channel *chan, std::string &arg, 
 		srv.sendTo(client, numeric(client, "441", arg + " " + chan->getName()));
 		return ;
 	}
-	chan->addOperator(fdtarget);
+	if (sign)
+		chan->addOperator(fdtarget);
+	else
+		chan->removeOperator(fdtarget);
 	sendMessToMembers(srv, client, chan, "o", sign, arg);
 }
 
-void	manage_model(Server &srv, Client &client, Channel *chan, const std::string &arg)
+static void	manage_model(Server &srv, Client &client, Channel *chan, const std::string &arg, bool sign)
 {
-	int count = 0;
-	if (!arg.empty() && arg[0] == '0')
-		chan->setModel(0);
-	else
+	if (!sign)
 	{
-		for (int i = 0; arg[i]; i++)
+		if (chan->getModel() == 0)
+			return;
+		chan->setModel(0);
+		sendMessToMembers(srv, client, chan, "l", sign);
+		return ;
+	}
+	int count = 0;
+
+	for (size_t i = 0; i< arg.size() && count <= 65535; i++)
+	{
+		if (!std::isdigit(static_cast<unsigned char>(arg[i])))
 		{
-			if (!isdigit(arg[i]) || i > 5 || count > 65535)
-			{
-				srv.sendTo(client, numeric(client, "461", "MODE"));
-				return ;
-			}
-			count = count * 10 + (arg[i] - 0);
+			count = 0;
+			break ;
 		}
+		count = count * 10 + (arg[i] - '0');
+	}
+	if (arg.empty() || count <= 0 || count > 65535)
+	{
+		srv.sendTo(client, numeric(client, "461", "MODE"));
+		return;
 	}
 	chan->setModel(count);
-	bool sign = true;
-	if (count == 0)
-		sign = false;
-	sendMessToMembers(srv, client, chan, "l", sign, arg);
+	sendMessToMembers(srv, client, chan, "l", true, arg);
 }
 
-void	execMode(Server &srv, Client &client, Channel *chan, std::vector<std::string> &arg)
+static void	execMode(Server &srv, Client &client, Channel *chan, const std::vector<std::string> &arg)
 {
 	std::string params = arg[1];
 	bool	sign = true;
 	size_t j = 2;
-	for (size_t i = 0; params[i] != 0; i++)
+	for (size_t i = 0; i < params.size() ; i++)
 	{
 		switch (params[i])
 		{
@@ -114,25 +129,25 @@ void	execMode(Server &srv, Client &client, Channel *chan, std::vector<std::strin
 
 			case 'k':
 				if (j >= arg.size())
-					srv.sendTo(client, numeric(client, "472", "k"));
+					srv.sendTo(client, numeric(client, "461", "MODE"));
 				else
 					manage_modek(srv, client, chan, arg[j++], sign);
 				break;
 
 			case 'o':
 				if (j >= arg.size())
-					srv.sendTo(client, numeric(client, "472", "o"));
+					srv.sendTo(client, numeric(client, "461", "MODE"));
 				else
 					manage_modeo(srv, client, chan, arg[j++], sign);
 				break;
 
 			case 'l':
-				if (sign == false)
-					manage_model(srv, client, chan, "0");
-				else if (j >= arg.size())
+				if (sign && j >= arg.size())
 					srv.sendTo(client, numeric(client, "461", "MODE"));
+				else if (sign)
+					manage_model(srv, client, chan, arg[j++], true);
 				else
-					manage_model(srv, client, chan, arg[j++]);
+					manage_model(srv, client, chan, "", false);
 				break;
 
 			default:
@@ -142,26 +157,29 @@ void	execMode(Server &srv, Client &client, Channel *chan, std::vector<std::strin
 	}
 }
 
-void	displayMode(Server &srv, Client &client, Channel *chan)
+static void	displayMode(Server &srv, Client &client, Channel *chan)
 {
-	std::string line = ":server 324 " + client.getNick() + " " + chan->getName() + " ";
-	std::string param;
+	std::string	modes = "+";
+	std::string	args;
 	if (chan->getModei())
-		param += "i";
+		modes += "i";
 	if (chan->getModet())
-		param += "t";
+		modes += "t";
 	if (chan->getModek())
-		param += "k";
+	{
+		modes += "k";
+		args += " " + chan->getPassw();
+	}
 	if (chan->getModel() > 0)
-		param += "l";
-	if (chan->getModek())
-		param += " " + chan->getPassw();
-	if (chan->getModel())
-		param += " " + chan->getModel();
-	if (!param.empty())
-		line += "+" + param;
-	line += "\r\n";
-	srv.sendTo(client, line);
+	{
+		modes += "l";
+		std::ostringstream	oss;
+		oss << chan->getModel();
+		args += " " + oss.str();
+	}
+	if (chan->isOperator(client.getFd()))
+		modes += args;
+	srv.sendTo(client, numeric(client, "324", chan->getName() + " " + modes));
 }
 
 void	cmdMode(Server &srv, Client &client, const Message &msg)
@@ -171,7 +189,7 @@ void	cmdMode(Server &srv, Client &client, const Message &msg)
 		srv.sendTo(client, numeric(client, "451"));
 		return;
 	}
-	if (msg.params.size() == 0 || msg.params[1][0] == '\0')
+	if (msg.params.size() == 0)
 	{
 		srv.sendTo(client, numeric(client, "461", "MODE"));
 		return;
@@ -189,13 +207,15 @@ void	cmdMode(Server &srv, Client &client, const Message &msg)
 		srv.sendTo(client, numeric(client, "442", channel));
 		return ;
 	}
+	if (msg.params.size() == 1)
+	{
+		displayMode(srv, client, chan);
+		return ;
+	}
 	if (!chan->isOperator(fdclient))
 	{
 		srv.sendTo(client, numeric(client, "482", channel));
 		return ;
 	}
-	if (msg.params.size() == 1)
-		displayMode(srv, client, chan);
-	std::vector<std::string> params = msg.params;
-	execMode(srv, client, chan, params);
+	execMode(srv, client, chan, msg.params);
 }
