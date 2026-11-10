@@ -1,3 +1,15 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   CmdNick.cpp                                        :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: maxcote <maxcote@student.42.fr>            +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/11/10 16:47:46 by maxcote           #+#    #+#             */
+/*   Updated: 2026/11/10 16:47:47 by maxcote          ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
 #include "Command.hpp"
 
 static void broadcastNick(Server &srv, Client &client, const std::string &oldNick, const std::string &newNick)

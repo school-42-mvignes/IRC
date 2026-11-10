@@ -1,3 +1,15 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   Channel.cpp                                        :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: maxcote <maxcote@student.42.fr>            +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/11/10 16:46:37 by maxcote           #+#    #+#             */
+/*   Updated: 2026/11/10 16:46:47 by maxcote          ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
 #include "../includes/Channel.hpp"
 
 Channel::Channel(const std::string & name) : _name(name), _modei(false), _modet(false), _modek(false), _passwordk(""), _model(0)
