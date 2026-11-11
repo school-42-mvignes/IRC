@@ -60,6 +60,7 @@ public:
 	memberReturn		removeMember(int fd);
 	operatorReturn		addOperator(int fd);
 	operatorReturn		removeOperator(int fd);
+	int					promoteFirstMember(bool removedOperator);
 	invitedReturn		addInvited(int fd);
 	invitedReturn		removeInvited(int fd);
 	bool				isEmpty() const;

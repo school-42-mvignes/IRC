@@ -9,6 +9,7 @@
 #include <cstring>
 #include <iostream>
 #include <cerrno>
+#include <new>
 
 volatile sig_atomic_t Server::_stop = 0;
 
@@ -158,7 +159,7 @@ void	Server::acceptClient()
 void	Server::removeClient(int fd) {
 
 	Client *client = findClient(fd);
-	if (client != NULL && !client->getToDisconnect())
+	if (client != NULL && !client->getQuitSent())
 	{
 		std::string quitMsg = clientPrefix(*client) + "QUIT :Client Quit";
 		for (std::map<std::string, Channel *>::iterator channelIt = _channels.begin();
@@ -167,13 +168,17 @@ void	Server::removeClient(int fd) {
 			if (channelIt->second->isMember(fd))
 				sendToMembers(*this, channelIt->second, quitMsg, fd);
 		}
+		client->setQuitSent(true);
 	}
 	std::vector<std::string>	toDelete;
 	for (std::map<std::string, Channel *>::iterator it = _channels.begin(); it != _channels.end(); it++)
 	{
+		bool removedOperator = it->second->isOperator(fd);
 		it->second->removeMember(fd);
 		if (it->second->isEmpty())
 			toDelete.push_back(it->first);
+		else if (removedOperator)
+			notifyOperatorPromotion(*this, it->second, removedOperator);
 	}
 	for (std::vector<std::string>::iterator itd = toDelete.begin(); itd != toDelete.end(); itd++)
 		deleteChannel(*itd);
@@ -183,10 +188,8 @@ void	Server::removeClient(int fd) {
 	{
 		logClientEvent(*pit->second, "disconnected");
 		delete(pit->second);
-		// retrait de l'entree dans _clients
 		_clients.erase(fd);
 	}
-	// retrait du pollfd
 	for (std::vector<pollfd>::iterator pollIt = _pollfds.begin(); pollIt != _pollfds.end(); pollIt++)
 	{
 		if (pollIt->fd == fd)
@@ -248,53 +251,60 @@ void	Server::run()
 {
 	while (!_stop)
 	{
-		for (size_t k = 1; k < _pollfds.size(); k++)
+		try
 		{
-			std::map<int, Client *>::iterator it = _clients.find(_pollfds[k].fd);
-			_pollfds[k].events = POLLIN;
-			if (it != _clients.end() && !it->second->isBufferOutEmpty())
-				_pollfds[k].events |= POLLOUT;
-		}
-		if (poll(&_pollfds[0], _pollfds.size(), -1) == -1)
-		{
-			if (errno == EINTR)
-				continue;
-			std::cerr << "Error: poll()" << std::endl;
-			break;
-		}
-		size_t i = 0;
-		while (i < _pollfds.size())
-		{
-			bool removed = false;
-			if (_pollfds[i].fd == _serverfd)
+			for (size_t k = 1; k < _pollfds.size(); k++)
 			{
-				if (_pollfds[i].revents & POLLIN)
-					acceptClient();
+				std::map<int, Client *>::iterator it = _clients.find(_pollfds[k].fd);
+				_pollfds[k].events = POLLIN;
+				if (it != _clients.end() && !it->second->isBufferOutEmpty())
+					_pollfds[k].events |= POLLOUT;
 			}
-			else
+			if (poll(&_pollfds[0], _pollfds.size(), -1) == -1)
 			{
-				if (_pollfds[i].revents & POLLOUT)
-					removed = flushClient(_pollfds[i].fd);
-				if (!removed && (_pollfds[i].revents & (POLLIN | POLLHUP | POLLERR)))
-					removed = readClient(_pollfds[i].fd);
+				if (errno == EINTR)
+					continue;
+				std::cerr << "Error: poll()" << std::endl;
+				break;
 			}
-			if (!removed)
-				i++;
-		}
-		std::vector<int> toRemove;
+			size_t i = 0;
+			while (i < _pollfds.size())
+			{
+				bool removed = false;
+				if (_pollfds[i].fd == _serverfd)
+				{
+					if (_pollfds[i].revents & POLLIN)
+						acceptClient();
+				}
+				else
+				{
+					if (_pollfds[i].revents & POLLOUT)
+						removed = flushClient(_pollfds[i].fd);
+					if (!removed && (_pollfds[i].revents & (POLLIN | POLLHUP | POLLERR)))
+						removed = readClient(_pollfds[i].fd);
+				}
+				if (!removed)
+					i++;
+			}
 
-		for (std::map<int, Client *>::iterator it = _clients.begin();
-			it != _clients.end(); it++)
-		{
-			if (it->second->getToDisconnect()
-				&& it->second->isBufferOutEmpty())
+			std::vector<int> toRemove;
+			for (std::map<int, Client *>::iterator it = _clients.begin();
+				it != _clients.end(); it++)
 			{
-				toRemove.push_back(it->first);
+				if (it->second->getToDisconnect()
+					&& it->second->isBufferOutEmpty())
+				{
+					toRemove.push_back(it->first);
+				}
 			}
+			for (size_t j = 0; j < toRemove.size(); j++)
+				removeClient(toRemove[j]);
 		}
-
-		for (size_t j = 0; j < toRemove.size(); j++)
-			removeClient(toRemove[j]);
+		catch (const std::bad_alloc &error)
+		{
+			std::cerr << "Error: memory allocation failed: "
+				<< error.what() << std::endl;
+		}
 	}
 }
 

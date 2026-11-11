@@ -18,6 +18,7 @@ private:
 	bool		_passOk;
 	bool		_welcomed;
 	bool _toDisconnect;
+	bool _quitSent;
 
 	Client(const Client &);
 	Client  &operator=(const Client &);
@@ -51,6 +52,8 @@ public:
 
 	bool getToDisconnect() const;
 	void setToDisconnect(bool state);
+	bool getQuitSent() const;
+	void setQuitSent(bool state);
 };
 
 # endif

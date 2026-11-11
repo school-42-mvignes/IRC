@@ -7,14 +7,11 @@ static bool	isNickChar(char c, bool first)
 {
 	if (std::isalpha(static_cast<unsigned char>(c)))
 		return true;
+	if (c == '[' || c == ']' || c == '\\' || c == '^' || c == '_'
+		|| c == '`' || c == '{' || c == '|' || c == '}')
+		return true;
 	if (!first && (std::isdigit(static_cast<unsigned char>(c)) || c == '-'))
 		return true;
-	if (first)
-	{
-		if (c == '[' || c == ']' || c == '\\' || c == '^' || c == '_'
-			|| c == '`')
-			return true;
-	}
 	return false;
 }
 

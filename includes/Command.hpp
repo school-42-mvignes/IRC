@@ -21,6 +21,7 @@ void	cmdPrivmsg(Server &srv, Client &client, const Message &msg);
 void	tryWelcome(Server &srv, Client &client);
 std::string	clientPrefix(const Client &client);
 void	sendToMembers(Server &srv, Channel *chan, const std::string &message, int excludedFd = -1);
+void	notifyOperatorPromotion(Server &srv, Channel *channel, bool removedOperator);
 void	removeMemberAndDeleteChannel(Server &srv, Channel *chan, const std::string &name, int fd);
 Channel	*findMemberChannel(Server &srv, Client &client, const std::string &name);
 Client	*findClientOrError(Server &srv, Client &client, const std::string &nick);

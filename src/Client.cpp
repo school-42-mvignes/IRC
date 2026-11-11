@@ -3,7 +3,7 @@
 
 static const size_t MAX_OUTPUT_BUFFER = 65536;
 
-Client::Client (int fd) : _fd(fd), _passOk(false), _welcomed(false), _toDisconnect(false)
+Client::Client (int fd) : _fd(fd), _passOk(false), _welcomed(false), _toDisconnect(false), _quitSent(false)
 {
 }
 
@@ -113,4 +113,14 @@ bool Client::getToDisconnect() const
 void Client::setToDisconnect(bool state)
 {
 	this->_toDisconnect = state;
+}
+
+bool Client::getQuitSent() const
+{
+	return _quitSent;
+}
+
+void Client::setQuitSent(bool state)
+{
+	this->_quitSent = state;
 }

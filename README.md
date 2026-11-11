@@ -247,3 +247,5 @@ AI was used to identify errors in edge cases and run multiple tests quickly.
 
 AI was used to find IRC documentation and make its explanations easier to
 understand.
+
+AI was also used to write and revise this README.

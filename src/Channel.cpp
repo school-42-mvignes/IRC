@@ -7,8 +7,6 @@ Channel::~Channel()
 {
 }
 
-//-----------------------------------------------------------//
-
 memberReturn	Channel::addMember(int fd, const std::string &key)
 {
 	if (isMember(fd))
@@ -30,7 +28,6 @@ memberReturn	Channel::removeMember(int fd)
 	_invited.erase(fd);
 	if (!isMember(fd))
 		return MEMBER_NOTFOUND ;
-	bool wasOperator = isOperator(fd);
 	_members.erase(fd);
 	_operators.erase(fd);
 	for (std::vector<int>::iterator memberIt = _memberOrder.begin();
@@ -42,8 +39,6 @@ memberReturn	Channel::removeMember(int fd)
 			break;
 		}
 	}
-	if (wasOperator && !_members.empty() && _operators.empty())
-		_operators.insert(_memberOrder.front());
 	return 	MEMBER_REMOVED ;
 }
 
@@ -55,6 +50,14 @@ operatorReturn	Channel::addOperator(int fd)
 		return ALREADY_OPERATOR;
 	_operators.insert(fd);
 	return OPERATOR_ADDED;
+}
+
+int	Channel::promoteFirstMember(bool removedOperator)
+{
+	if (!removedOperator || !_operators.empty() || _memberOrder.empty())
+		return -1;
+	_operators.insert(_memberOrder.front());
+	return _memberOrder.front();
 }
 
 operatorReturn	Channel::removeOperator(int fd)
@@ -82,8 +85,6 @@ invitedReturn	Channel::removeInvited(int fd)
 	_invited.erase(fd);
 	return INVITED_REMOVED;
 }
-
-//-----------------------------------------------------------//
 
 bool	Channel::isEmpty() const
 {

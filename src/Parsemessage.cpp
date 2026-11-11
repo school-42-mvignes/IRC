@@ -63,6 +63,7 @@ void cmdQuit(Server &srv, Client &client, const Message &msg)
 			sendToMembers(srv, it->second, quitMsg, client.getFd());
 		}
 	}
+	client.setQuitSent(true);
 	srv.sendTo(client, "ERROR :Closing Link: " + reason);
 	client.setToDisconnect(true);
 }

@@ -20,11 +20,27 @@ void	sendToMembers(Server &srv, Channel *channel, const std::string &message, in
 	}
 }
 
+void	notifyOperatorPromotion(Server &srv, Channel *channel, bool removedOperator)
+{
+	int promotedFd = channel->promoteFirstMember(removedOperator);
+	if (promotedFd == -1)
+		return;
+	Client *promoted = srv.findClient(promotedFd);
+	if (promoted == NULL)
+		return;
+	std::string line = ":ircserv MODE " + channel->getName()
+		+ " +o " + promoted->getNick();
+	sendToMembers(srv, channel, line);
+}
+
 void	removeMemberAndDeleteChannel(Server &srv, Channel *channel, const std::string &name, int clientFd)
 {
+	bool removedOperator = channel->isOperator(clientFd);
 	channel->removeMember(clientFd);
 	if (channel->isEmpty())
 		srv.deleteChannel(name);
+	else if (removedOperator)
+		notifyOperatorPromotion(srv, channel, removedOperator);
 }
 
 Channel	*findMemberChannel(Server &srv, Client &client, const std::string &name)
