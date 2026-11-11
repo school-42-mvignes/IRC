@@ -2,44 +2,20 @@
 
 static void	sendKickmessages(Server &srv, Client &client, Channel *chan, const std::string &targetNick, const std::string &reason)
 {
-	std::string line = ":" + client.getNick() + "!" + client.getUser() + "@host KICK " + chan->getName() + " " + targetNick;
+	std::string line = clientPrefix(client) + "KICK " + chan->getName() + " " + targetNick;
 	if (!reason.empty())
 		line += " :" + reason;
-	const std::set<int>	&members = chan->getMembers();
-	for (std::set<int>::const_iterator cit = members.begin(); cit != members.end(); ++cit) 
-	{
-		Client	*m = srv.findClient(*cit);
-		if (!m)
-			continue;
-		srv.sendTo(*m, line);
-	}
+	sendToMembers(srv, chan, line);
 }
 
 static void	KickOne(Server &srv, Client &client, const std::string &channel, const std::string &targetNick, const std::string &reason)
 {
-	Channel	*chan = srv.findChannel(channel);
-	if (chan == NULL)
-	{
-		srv.sendTo(client, numeric(client, "403", channel));
-		return ;
-	}
-	int	fdclient = client.getFd();
-	if (!chan->isMember(fdclient))
-	{
-		srv.sendTo(client, numeric(client, "442", channel));
-		return ;
-	}
-	if (!chan->isOperator(fdclient))
-	{
-		srv.sendTo(client, numeric(client, "482", channel));
-		return ;
-	}
-	Client *target = srv.findClientByNick(targetNick);
+	Channel	*chan = findMemberChannel(srv, client, channel);
+	if (chan == NULL || !requireOperator(srv, client, chan))
+		return;
+	Client *target = findClientOrError(srv, client, targetNick);
 	if (target == NULL)
-	{
-		srv.sendTo(client, numeric(client, "401", targetNick));
 		return ;
-	}
 	int	fdtarget = target->getFd();
 	if (!chan->isMember(fdtarget))
 	{
@@ -47,18 +23,13 @@ static void	KickOne(Server &srv, Client &client, const std::string &channel, con
 		return ;
 	}
 	sendKickmessages(srv, client, chan, targetNick, reason);
-	chan->removeMember(fdtarget);
-	if (chan->isEmpty())
-		srv.deleteChannel(channel);
+	removeMemberAndDeleteChannel(srv, chan, channel, fdtarget);
 }
 
 void	cmdKick(Server &srv, Client &client, const Message &msg)
 {
-	if (!client.isRegistered())
-	{
-		srv.sendTo(client, numeric(client, "451"));
+	if (!requireRegistered(srv, client))
 		return;
-	}
 	if (msg.params.size() < 2)
 	{
 		srv.sendTo(client, numeric(client, "461", "KICK"));

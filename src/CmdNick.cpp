@@ -15,7 +15,7 @@ static void broadcastNick(Server &srv, Client &client, const std::string &oldNic
 			const std::set<int> &members = it->second->getMembers();
 
 			for (std::set<int>::const_iterator mit = members.begin();
-				mit != members.end(); ++mit)
+				mit != members.end(); mit++)
 				recipients.insert(*mit);
 		}
 	}

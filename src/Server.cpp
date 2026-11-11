@@ -167,7 +167,7 @@ void	Server::removeClient(int fd) {
 		_clients.erase(fd);
 	}
 	// retrait du pollfd
-	for (std::vector<pollfd>::iterator cit = _pollfds.begin(); cit != _pollfds.end(); ++cit) 
+	for (std::vector<pollfd>::iterator cit = _pollfds.begin(); cit != _pollfds.end(); cit++)
 	{
 		if (cit->fd == fd)
 		{

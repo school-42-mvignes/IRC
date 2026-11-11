@@ -2,21 +2,14 @@
 
 void	sendMessToMembers(Server &srv, Client &client, Channel *chan, const std::string &c, bool sign, const std::string &arg)
 {
-	std::string line = ":" + client.getNick() + "!" + client.getUser() + "@host MODE " + chan->getName();
+	std::string line = clientPrefix(client) + "MODE " + chan->getName();
 	if (sign)
 		line += " +" + c;
 	else
 		line += " -" + c;
 	if (!arg.empty())
 		line += " " + arg;
-	const std::set<int>	&members = chan->getMembers();
-	for (std::set<int>::const_iterator cit = members.begin(); cit != members.end(); ++cit) 
-	{
-		Client	*m = srv.findClient(*cit);
-		if (!m)
-			continue;
-		srv.sendTo(*m, line);
-	}
+	sendToMembers(srv, chan, line);
 }
 
 static void	manage_modek(Server &srv, Client &client, Channel *chan, const std::string &arg, bool sign)
@@ -48,12 +41,9 @@ static void	manage_modek(Server &srv, Client &client, Channel *chan, const std::
 
 static void	manage_modeo(Server &srv, Client &client, Channel *chan, const std::string &arg, bool sign)
 {
-	Client *target = srv.findClientByNick(arg);
+	Client *target = findClientOrError(srv, client, arg);
 	if (target == NULL)
-	{
-		srv.sendTo(client, numeric(client, "401", arg));
 		return ;
-	}
 	int	fdtarget = target->getFd();
 	if (!chan->isMember(fdtarget))
 	{
@@ -202,38 +192,23 @@ static void	displayMode(Server &srv, Client &client, Channel *chan)
 
 void	cmdMode(Server &srv, Client &client, const Message &msg)
 {
-	if (!client.isRegistered())
-	{
-		srv.sendTo(client, numeric(client, "451"));
+	if (!requireRegistered(srv, client))
 		return;
-	}
 	if (msg.params.size() == 0)
 	{
 		srv.sendTo(client, numeric(client, "461", "MODE"));
 		return;
 	}
 	const std::string	&channel = msg.params[0];
-	Channel	*chan = srv.findChannel(channel);
+	Channel	*chan = findMemberChannel(srv, client, channel);
 	if (chan == NULL)
-	{
-		srv.sendTo(client, numeric(client, "403", channel));
-		return ;
-	}
-	int	fdclient = client.getFd();
-	if (!chan->isMember(fdclient))
-	{
-		srv.sendTo(client, numeric(client, "442", channel));
-		return ;
-	}
+		return;
 	if (msg.params.size() == 1)
 	{
 		displayMode(srv, client, chan);
 		return ;
 	}
-	if (!chan->isOperator(fdclient))
-	{
-		srv.sendTo(client, numeric(client, "482", channel));
+	if (!requireOperator(srv, client, chan))
 		return ;
-	}
 	execMode(srv, client, chan, msg.params);
 }

@@ -48,7 +48,7 @@ void cmdQuit(Server &srv, Client &client, const Message &msg)
 	if (!msg.params.empty())
 		reason = msg.params[0];
 
-	std::string quitMsg = ":" + client.getNick() + "!" + client.getUser() + "@host QUIT :" + reason;
+	std::string quitMsg = clientPrefix(client) + "QUIT :" + reason;
 	
 	std::map<std::string, Channel *> &channels = srv.getChannels();
 
@@ -57,18 +57,7 @@ void cmdQuit(Server &srv, Client &client, const Message &msg)
 	{
 		if (it->second->isMember(client.getFd()))
 		{
-			const std::set<int> &members = it->second->getMembers();
-
-			for (std::set<int>::const_iterator mit = members.begin();
-				mit != members.end(); ++mit)
-			{
-				if (*mit == client.getFd())
-					continue;
-
-				Client *member = srv.findClient(*mit);
-				if (member)
-					srv.sendTo(*member, quitMsg);
-			}
+			sendToMembers(srv, it->second, quitMsg, client.getFd());
 		}
 	}
 	srv.sendTo(client, "ERROR :Closing Link: " + reason);
@@ -112,7 +101,7 @@ static void cmdNames(Server &srv, Client &client, const Message &msg)
 	}
 	std::string names;
 	const std::set<int> &members = channel->getMembers();
-	for (std::set<int>::const_iterator it = members.begin(); it != members.end(); ++it)
+	for (std::set<int>::const_iterator it = members.begin(); it != members.end(); it++)
 	{
 		Client *member = srv.findClient(*it);
 		if (!member)
@@ -135,7 +124,7 @@ static void cmdWho(Server &srv, Client &client, const Message &msg)
 	if (channel)
 	{
 		const std::set<int> &members = channel->getMembers();
-		for (std::set<int>::const_iterator it = members.begin(); it != members.end(); ++it)
+		for (std::set<int>::const_iterator it = members.begin(); it != members.end(); it++)
 		{
 			Client *member = srv.findClient(*it);
 			if (!member)
@@ -152,7 +141,7 @@ static void cmdList(Server &srv, Client &client, const Message &msg)
 {
 	(void)msg;
 	const std::map<std::string, Channel *> &channels = srv.getChannels();
-	for (std::map<std::string, Channel *>::const_iterator it = channels.begin(); it != channels.end(); ++it)
+	for (std::map<std::string, Channel *>::const_iterator it = channels.begin(); it != channels.end(); it++)
 	{
 		std::ostringstream count;
 		count << it->second->getNumberMember();
@@ -165,12 +154,9 @@ static void cmdWhois(Server &srv, Client &client, const Message &msg)
 {
 	if (msg.params.empty())
 		return;
-	Client *target = srv.findClientByNick(msg.params[0]);
+	Client *target = findClientOrError(srv, client, msg.params[0]);
 	if (!target)
-	{
-		srv.sendTo(client, numeric(client, "401", msg.params[0]));
 		return;
-	}
 	srv.sendTo(client, numeric(client, "311", msg.params[0] + " " + target->getUser() + " host *"));
 	srv.sendTo(client, numeric(client, "312", msg.params[0] + " ircserv", "ircserv"));
 	srv.sendTo(client, numeric(client, "318", msg.params[0]));
@@ -178,19 +164,13 @@ static void cmdWhois(Server &srv, Client &client, const Message &msg)
 
 static void sendNotice(Server &srv, Client &client, const std::string &targetName, const std::string &message)
 {
-	std::string line = ":" + client.getNick() + "!" + client.getUser() + "@host NOTICE " + targetName + " :" + message;
+	std::string line = clientPrefix(client) + "NOTICE " + targetName + " :" + message;
 	if (!targetName.empty() && targetName[0] == '#')
 	{
 		Channel *channel = srv.findChannel(targetName);
 		if (!channel || !channel->isMember(client.getFd()))
 			return;
-		const std::set<int> &members = channel->getMembers();
-		for (std::set<int>::const_iterator it = members.begin(); it != members.end(); ++it)
-		{
-			Client *target = srv.findClient(*it);
-			if (*it != client.getFd() && target)
-				srv.sendTo(*target, line);
-		}
+		sendToMembers(srv, channel, line, client.getFd());
 	}
 	else
 	{
@@ -205,7 +185,7 @@ static void cmdNotice(Server &srv, Client &client, const Message &msg)
 	if (msg.params.size() < 2 || msg.params[1].empty())
 		return;
 	std::vector<std::string> targets = split(msg.params[0], ',');
-	for (size_t i = 0; i < targets.size(); ++i)
+	for (size_t i = 0; i < targets.size(); i++)
 	{
 		if (!targets[i].empty())
 			sendNotice(srv, client, targets[i], msg.params[1]);

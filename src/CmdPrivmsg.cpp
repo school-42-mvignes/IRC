@@ -17,32 +17,17 @@ static void sendChannelMessage(Server &srv, Client &client, const std::string &c
 		return;
 	}
 
-	std::string line = ":" + client.getNick() + "!" + client.getUser() + "@host PRIVMSG " + channelName + " :" + message;
-
-	const std::set<int> &members = chan->getMembers();
-
-	for (std::set<int>::const_iterator it = members.begin(); it != members.end(); it++)
-	{
-		if (*it == client.getFd())
-			continue;
-
-		Client *target = srv.findClient(*it);
-		if (target)
-			srv.sendTo(*target, line);
-	}
+	std::string line = clientPrefix(client) + "PRIVMSG " + channelName + " :" + message;
+	sendToMembers(srv, chan, line, client.getFd());
 }
 
 static void sendPrivateMessage(Server &srv, Client &client, const std::string &targetNick, const std::string &message)
 {
-	Client *target = srv.findClientByNick(targetNick);
-
+	Client *target = findClientOrError(srv, client, targetNick);
 	if (!target)
-	{
-		srv.sendTo(client, numeric(client, "401", targetNick));
 		return;
-	}
 
-	std::string line = ":" + client.getNick() + "!" + client.getUser() + "@host PRIVMSG " + targetNick + " :" + message;
+	std::string line = clientPrefix(client) + "PRIVMSG " + targetNick + " :" + message;
 
 	srv.sendTo(*target, line);
 }

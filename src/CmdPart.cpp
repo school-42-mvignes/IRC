@@ -2,46 +2,26 @@
 
 static void	sendPartmessages(Server &srv, Client &client, Channel *chan, const std::string &reason)
 {
-	std::string line = ":" + client.getNick() + "!" + client.getUser() + "@host PART " + chan->getName();
+	std::string line = clientPrefix(client) + "PART " + chan->getName();
 	if (!reason.empty())
 		line += " :" + reason;
-	const std::set<int>	&members = chan->getMembers();
-	for (std::set<int>::const_iterator cit = members.begin(); cit != members.end(); ++cit) 
-	{
-		Client	*m = srv.findClient(*cit);
-		if (!m)
-			continue;
-		srv.sendTo(*m, line);
-	}
+	sendToMembers(srv, chan, line);
 }
 
 static void	PartOne(Server &srv, Client &client, const std::string &channel, const std::string &reason)
 {
-	Channel	*chan = srv.findChannel(channel);
+	Channel	*chan = findMemberChannel(srv, client, channel);
 	if (chan == NULL)
-	{
-		srv.sendTo(client, numeric(client, "403", channel));
-		return ;
-	}
+		return;
 	int	fdclient = client.getFd();
-	if (!chan->isMember(fdclient))
-	{
-		srv.sendTo(client, numeric(client, "442", channel));
-		return ;
-	}
 	sendPartmessages(srv, client, chan, reason);
-	chan->removeMember(fdclient);
-	if (chan->isEmpty())
-		srv.deleteChannel(channel);
+	removeMemberAndDeleteChannel(srv, chan, channel, fdclient);
 }
 
 void	cmdPart(Server &srv, Client &client, const Message &msg)
 {
-	if (!client.isRegistered())
-	{
-		srv.sendTo(client, numeric(client, "451"));
+	if (!requireRegistered(srv, client))
 		return;
-	}
 	if (msg.params.empty())
 	{
 		srv.sendTo(client, numeric(client, "461", "PART"));

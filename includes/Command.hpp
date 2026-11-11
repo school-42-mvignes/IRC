@@ -35,6 +35,13 @@ void	cmdTopic(Server &srv, Client &client, const Message &msg);
 void	cmdMode(Server &srv, Client &client, const Message &msg);
 void	cmdPrivmsg(Server &srv, Client &client, const Message &msg);
 void	tryWelcome(Server &srv, Client &client);
+std::string	clientPrefix(const Client &client);
+void	sendToMembers(Server &srv, Channel *chan, const std::string &message, int excludedFd = -1);
+void	removeMemberAndDeleteChannel(Server &srv, Channel *chan, const std::string &name, int fd);
+Channel	*findMemberChannel(Server &srv, Client &client, const std::string &name);
+Client	*findClientOrError(Server &srv, Client &client, const std::string &nick);
+bool	requireOperator(Server &srv, Client &client, Channel *chan);
+bool	requireRegistered(Server &srv, Client &client);
 
 std::string	numeric(const Client &client, const std::string &code, const std::string &params = "", const std::string &text = "");
 std::vector<std::string> split(const std::string &s, char sep);

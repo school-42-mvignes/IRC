@@ -4,8 +4,8 @@ static void	sendJoinmessages(Server &srv, Client &client, Channel *chan, const s
 {
 	std::string names;
 	const std::set<int>	&members = chan->getMembers();
-	std::string	prefix = ":" + client.getNick() + "!" + client.getUser() + "@host JOIN " + name;
-	for (std::set<int>::const_iterator cit = members.begin(); cit != members.end(); ++cit) 
+	std::string	prefix = clientPrefix(client) + "JOIN " + name;
+	for (std::set<int>::const_iterator cit = members.begin(); cit != members.end(); cit++)
 	{
 		Client	*m = srv.findClient(*cit);
 		if (!m)
@@ -78,11 +78,8 @@ static void	joinOne(Server &srv, Client &client, const std::string &name, std::s
 
 void cmdJoin(Server &srv, Client &client, const Message &msg)
 {
-	if (!client.isRegistered())
-	{
-		srv.sendTo(client, numeric(client, "451"));
+	if (!requireRegistered(srv, client))
 		return;
-	}
 	if (msg.params.empty())
 	{
 		srv.sendTo(client, numeric(client, "461", "JOIN"));
