@@ -196,10 +196,12 @@ INVITE bart #private
 KICK <#channel>[,#channel] <nickname>[,<nickname>] [:reason]
 ```
 
-Kicks one or more users from one or more channels.
+Kicks one or more users from one or more channels. Irssi also accepts several
+comma-separated nicknames for a single channel:
 
 ```text
 KICK #general bart :Reason for the kick
+KICK #general bart,lisa :Stop flooding
 ```
 
 #### `MODE`
@@ -238,5 +240,10 @@ MODE #general -l
 
 ### AI Usage
 
-AI was used to write this README.
-Possibly for other things too, but the project is not finished yet.
+AI was used during the later stages of the project as a review and
+refactoring aid. It helped us condense repeated code into helper functions,
+improve readability, review naming and structure, and identify possible
+failure cases. It was also used to research IRC protocol behavior and to
+find guidance on how to approach specific networking and IRC requirements.
+
+The team reviewed, tested, and integrated the resulting suggestions manually.

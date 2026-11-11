@@ -20,6 +20,7 @@ memberReturn	Channel::addMember(int fd, const std::string &key)
 	if (_modek && key != _passwordk)
 		return MEMBER_BAD_KEY;
 	_members.insert(fd);
+	_memberOrder.push_back(fd);
 	_invited.erase(fd);
 	return MEMBER_ADDED;
 }
@@ -29,8 +30,20 @@ memberReturn	Channel::removeMember(int fd)
 	_invited.erase(fd);
 	if (!isMember(fd))
 		return MEMBER_NOTFOUND ;
+	bool wasOperator = isOperator(fd);
 	_members.erase(fd);
 	_operators.erase(fd);
+	for (std::vector<int>::iterator memberIt = _memberOrder.begin();
+		memberIt != _memberOrder.end(); memberIt++)
+	{
+		if (*memberIt == fd)
+		{
+			_memberOrder.erase(memberIt);
+			break;
+		}
+	}
+	if (wasOperator && !_members.empty() && _operators.empty())
+		_operators.insert(_memberOrder.front());
 	return 	MEMBER_REMOVED ;
 }
 

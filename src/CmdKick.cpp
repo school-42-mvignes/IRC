@@ -38,7 +38,7 @@ void	cmdKick(Server &srv, Client &client, const Message &msg)
 	}
 	std::vector<std::string> channels = split(msg.params[0], ',');
 	std::vector<std::string> targets = split(msg.params[1], ',');
-	if (targets.size() != channels.size())
+	if (channels.size() != 1 && targets.size() != channels.size())
 	{
 		srv.sendTo(client, numeric(client, "461", "KICK"));
 		return;
@@ -47,10 +47,19 @@ void	cmdKick(Server &srv, Client &client, const Message &msg)
 	if (msg.params.size() > 2)
 		reason = msg.params[2];
 
+	if (channels.size() == 1)
+	{
+		for (size_t i = 0; i < targets.size(); i++)
+		{
+			if (targets[i].empty())
+				continue;
+			kickOne(srv, client, channels[0], targets[i], reason);
+		}
+		return;
+	}
 	for (size_t i = 0; i < channels.size(); i++)
 	{
-		if (channels[i].empty())
-			continue;
-		kickOne(srv, client, channels[i], targets[i], reason);
+		if (!channels[i].empty())
+			kickOne(srv, client, channels[i], targets[i], reason);
 	}
 }

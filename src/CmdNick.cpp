@@ -1,6 +1,34 @@
 #include "Command.hpp"
+#include <cctype>
 #include <map>
 #include <set>
+
+static bool	isNickChar(char c, bool first)
+{
+	if (std::isalpha(static_cast<unsigned char>(c)))
+		return true;
+	if (!first && (std::isdigit(static_cast<unsigned char>(c)) || c == '-'))
+		return true;
+	if (first)
+	{
+		if (c == '[' || c == ']' || c == '\\' || c == '^' || c == '_'
+			|| c == '`')
+			return true;
+	}
+	return false;
+}
+
+static bool	isValidNick(const std::string &nick)
+{
+	if (nick.empty())
+		return false;
+	for (size_t i = 0; i < nick.size(); i++)
+	{
+		if (!isNickChar(nick[i], i == 0))
+			return false;
+	}
+	return true;
+}
 
 static void broadcastNick(Server &srv, Client &client, const std::string &oldNick, const std::string &newNick)
 {
@@ -40,7 +68,7 @@ void cmdNick(Server &srv, Client &client, const Message &msg)
 		return;
 	}
 	const std::string &nick = msg.params[0];
-	if (nick.empty() || nick[0] == '#' || nick[0] == ':')
+	if (!isValidNick(nick))
 	{
 		srv.sendTo(client, numeric(client, "432", nick, "Erroneous nickname"));
 		return;

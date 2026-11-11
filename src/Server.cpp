@@ -12,6 +12,8 @@
 
 volatile sig_atomic_t Server::_stop = 0;
 
+static const size_t MAX_IRC_LINE = 512;
+
 static std::string logValue(const std::string &value)
 {
 	if (value.empty())
@@ -155,6 +157,17 @@ void	Server::acceptClient()
 
 void	Server::removeClient(int fd) {
 
+	Client *client = findClient(fd);
+	if (client != NULL && !client->getToDisconnect())
+	{
+		std::string quitMsg = clientPrefix(*client) + "QUIT :Client Quit";
+		for (std::map<std::string, Channel *>::iterator channelIt = _channels.begin();
+			channelIt != _channels.end(); channelIt++)
+		{
+			if (channelIt->second->isMember(fd))
+				sendToMembers(*this, channelIt->second, quitMsg, fd);
+		}
+	}
 	std::vector<std::string>	toDelete;
 	for (std::map<std::string, Channel *>::iterator it = _channels.begin(); it != _channels.end(); it++)
 	{
@@ -199,6 +212,12 @@ bool	Server::readClient(int fd)
 	it->second->addBuf(buf, n);
 
 	std::string &clientBuf = it->second->getBuf();
+	if (clientBuf.find('\n') == std::string::npos
+		&& clientBuf.size() > MAX_IRC_LINE)
+	{
+		removeClient(fd);
+		return (true);
+	}
 	size_t pos;
 
 	while (!it->second->getToDisconnect() && (pos = clientBuf.find('\n')) != std::string::npos)
@@ -207,6 +226,11 @@ bool	Server::readClient(int fd)
 
 		if (!line.empty() && line[line.size() - 1] == '\r')
 			line.erase(line.size() - 1);
+		if (line.size() > MAX_IRC_LINE)
+		{
+			removeClient(fd);
+			return (true);
+		}
 
 		clientBuf.erase(0, pos + 1);
 
@@ -276,7 +300,8 @@ void	Server::run()
 
 void Server::sendTo(Client &c, const std::string &line)
 {
-	c.appendOut(line);
+	if (!c.appendOut(line))
+		c.setToDisconnect(true);
 }
 
 bool Server::flushClient(int fd)
@@ -336,8 +361,25 @@ Client* Server::findClientByNick(const std::string &nick) const
 
 	while (it != _clients.end())
 	{
-		if (it->second && it->second->getNick() == nick)
-			return it->second;
+		if (it->second)
+		{
+			std::string current = it->second->getNick();
+			if (current.size() == nick.size())
+			{
+				bool equal = true;
+				for (size_t i = 0; i < current.size(); i++)
+				{
+					if (std::tolower(static_cast<unsigned char>(current[i]))
+						!= std::tolower(static_cast<unsigned char>(nick[i])))
+					{
+						equal = false;
+						break;
+					}
+				}
+				if (equal)
+					return it->second;
+			}
+		}
 		it++;
 	}
 	return NULL;

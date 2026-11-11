@@ -1,6 +1,8 @@
 #include "Client.hpp"
 #include <unistd.h>
 
+static const size_t MAX_OUTPUT_BUFFER = 65536;
+
 Client::Client (int fd) : _fd(fd), _passOk(false), _welcomed(false), _toDisconnect(false)
 {
 }
@@ -55,9 +57,13 @@ const std::string& Client::getBufferOut() const
 	return _bufferout;
 }
 
-void Client::appendOut(const std::string &line)
+bool Client::appendOut(const std::string &line)
 {
+	if (line.size() + 2 > MAX_OUTPUT_BUFFER
+		|| _bufferout.size() > MAX_OUTPUT_BUFFER - line.size() - 2)
+		return (false);
 	_bufferout += line + "\r\n";
+	return (true);
 }
 
 bool Client::isBufferOutEmpty() const

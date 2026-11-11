@@ -5,7 +5,7 @@ static void	changeTopic(Server &srv, Client &client, Channel *channel, const std
 {
 	if (channel->getModet() && !channel->isOperator(client.getFd()))
 	{
-		srv.sendTo(client, numeric(client, "482"));
+		srv.sendTo(client, numeric(client, "482", channel->getName()));
 		return;
 	}
 	channel->setTopic(topic);
