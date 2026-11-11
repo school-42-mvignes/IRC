@@ -1,25 +1,11 @@
-/* ************************************************************************** */
-/*                                                                            */
-/*                                                        :::      ::::::::   */
-/*   Client.cpp                                         :+:      :+:    :+:   */
-/*                                                    +:+ +:+         +:+     */
-/*   By: maxcote <maxcote@student.42.fr>            +#+  +:+       +#+        */
-/*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/11/10 16:46:54 by maxcote           #+#    #+#             */
-/*   Updated: 2026/11/10 16:46:55 by maxcote          ###   ########.fr       */
-/*                                                                            */
-/* ************************************************************************** */
-
 #include "Client.hpp"
 
 Client::Client (int fd) : _fd(fd), _passOk(false), _welcomed(false), _toDisconnect(false)
 {
-	std::cout << "Client connected, fd: " << fd << std::endl;
 }
 
 Client::~Client()
 {
-	std::cout << "Client disconnected\n";
 	close(_fd);
 }
 

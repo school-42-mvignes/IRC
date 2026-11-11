@@ -1,15 +1,3 @@
-/* ************************************************************************** */
-/*                                                                            */
-/*                                                        :::      ::::::::   */
-/*   CmdJoin.cpp                                        :+:      :+:    :+:   */
-/*                                                    +:+ +:+         +:+     */
-/*   By: maxcote <maxcote@student.42.fr>            +#+  +:+       +#+        */
-/*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/11/10 16:47:22 by maxcote           #+#    #+#             */
-/*   Updated: 2026/11/10 16:47:24 by maxcote          ###   ########.fr       */
-/*                                                                            */
-/* ************************************************************************** */
-
 #include "Command.hpp"
 
 static void	sendJoinmessages(Server &srv, Client &client, Channel *chan, const std::string &name)

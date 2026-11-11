@@ -1,15 +1,3 @@
-/* ************************************************************************** */
-/*                                                                            */
-/*                                                        :::      ::::::::   */
-/*   Parsemessage.cpp                                   :+:      :+:    :+:   */
-/*                                                    +:+ +:+         +:+     */
-/*   By: maxcote <maxcote@student.42.fr>            +#+  +:+       +#+        */
-/*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/11/10 16:48:25 by maxcote           #+#    #+#             */
-/*   Updated: 2026/11/10 16:48:27 by maxcote          ###   ########.fr       */
-/*                                                                            */
-/* ************************************************************************** */
-
 #include "Command.hpp"
 
 bool parseMessage(const std::string &line, Message &msg)
@@ -100,9 +88,9 @@ void cmdPing(Server &srv, Client &client, const Message &msg)
 
 void cmdPong(Server &srv, Client &client, const Message &msg)
 {
-    (void)srv;
-    (void)client;
-    (void)msg;
+	(void)srv;
+	(void)client;
+	(void)msg;
 }
 
 static void cmdCap(Server &srv, Client &client, const Message &msg)

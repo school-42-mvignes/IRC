@@ -1,19 +1,39 @@
-/* ************************************************************************** */
-/*                                                                            */
-/*                                                        :::      ::::::::   */
-/*   Server.cpp                                         :+:      :+:    :+:   */
-/*                                                    +:+ +:+         +:+     */
-/*   By: maxcote <maxcote@student.42.fr>            +#+  +:+       +#+        */
-/*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/11/10 16:48:33 by maxcote           #+#    #+#             */
-/*   Updated: 2026/11/10 16:48:35 by maxcote          ###   ########.fr       */
-/*                                                                            */
-/* ************************************************************************** */
-
 #include "../includes/Server.hpp"
 #include "Command.hpp"
 
 volatile sig_atomic_t Server::_stop = 0;
+
+static std::string logValue(const std::string &value)
+{
+	if (value.empty())
+		return "*";
+	return value;
+}
+
+static void logClientEvent(const Client &client, const std::string &event)
+{
+	std::cout << "[INFO] fd=" << client.getFd()
+		<< " nick=" << logValue(client.getNick())
+		<< " user=" << logValue(client.getUser())
+		<< " event=" << event << std::endl;
+}
+
+static void logClientCommand(const Client &client, const Message &msg)
+{
+	std::cout << "[INFO] fd=" << client.getFd()
+		<< " nick=" << logValue(client.getNick())
+		<< " user=" << logValue(client.getUser())
+		<< " command=" << msg.command;
+	if (msg.command == "NICK" && !msg.params.empty())
+		std::cout << " value=" << msg.params[0];
+	else if ((msg.command == "PRIVMSG" || msg.command == "NOTICE")
+		&& !msg.params.empty())
+		std::cout << " target=" << msg.params[0];
+	else if (!msg.params.empty() && msg.command != "PASS"
+		&& msg.command != "USER")
+		std::cout << " target=" << msg.params[0];
+	std::cout << std::endl;
+}
 
 void Server::sigHandler(int)
 {
@@ -116,6 +136,7 @@ void	Server::acceptClient()
 	}
 	Client *client = new Client(clientfd);
 	_clients[clientfd] = client;
+	logClientEvent(*client, "connected");
 	pollfd	clientsock;
 	clientsock.fd = clientfd;
 	clientsock.events = POLLIN;
@@ -140,6 +161,7 @@ void	Server::removeClient(int fd) {
 	std::map<int, Client *>::iterator pit = _clients.find(fd);
 	if (pit != _clients.end())
 	{
+		logClientEvent(*pit->second, "disconnected");
 		delete(pit->second);
 		// retrait de l'entree dans _clients
 		_clients.erase(fd);
@@ -194,13 +216,7 @@ bool	Server::readClient(int fd)
 
 		Message msg;
 		if (parseMessage(line, msg) && parseCommand(*this, *it->second, msg))
-		{
-			// printtarto(msg);
-			std::cout << msg.command << std::endl;
-			std::cout.write(buf, n);
-		}
-		else
-			std::cout << "Wrong command" << std::endl; // A REMPLACER PAR réponse 421
+			logClientCommand(*it->second, msg);
 	}
 	return (false);
 }

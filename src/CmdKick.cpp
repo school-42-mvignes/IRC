@@ -1,15 +1,3 @@
-/* ************************************************************************** */
-/*                                                                            */
-/*                                                        :::      ::::::::   */
-/*   CmdKick.cpp                                        :+:      :+:    :+:   */
-/*                                                    +:+ +:+         +:+     */
-/*   By: maxcote <maxcote@student.42.fr>            +#+  +:+       +#+        */
-/*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/11/10 16:47:31 by maxcote           #+#    #+#             */
-/*   Updated: 2026/11/10 16:47:35 by maxcote          ###   ########.fr       */
-/*                                                                            */
-/* ************************************************************************** */
-
 #include "Command.hpp"
 
 static void	sendKickmessages(Server &srv, Client &client, Channel *chan, const std::string &targetNick, const std::string &reason)
