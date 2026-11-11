@@ -21,6 +21,10 @@ static const std::map<std::string, std::string> &replyTexts()
 
 		texts["331"] = "No topic is set";
 		texts["366"] = "End of /NAMES List";
+		texts["315"] = "End of /WHO list";
+		texts["318"] = "End of /WHOIS list";
+		texts["323"] = "End of /LIST";
+		texts["368"] = "End of Channel Ban List";
 		texts["401"] = "No such nick/channel";
 		texts["403"] = "No such channel";
 		texts["404"] = "Cannot send to channel";
