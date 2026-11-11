@@ -1,4 +1,5 @@
 #include "Command.hpp"
+#include <map>
 
 static const std::map<std::string, std::string> &replyTexts()
 {

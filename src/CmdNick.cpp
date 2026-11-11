@@ -1,4 +1,6 @@
 #include "Command.hpp"
+#include <map>
+#include <set>
 
 static void broadcastNick(Server &srv, Client &client, const std::string &oldNick, const std::string &newNick)
 {
@@ -8,22 +10,22 @@ static void broadcastNick(Server &srv, Client &client, const std::string &oldNic
 
 	const std::map<std::string, Channel *> &channels = srv.getChannels();
 
-	for (std::map<std::string, Channel *>::const_iterator it = channels.begin(); it != channels.end(); it++)
+	for (std::map<std::string, Channel *>::const_iterator channelIt = channels.begin(); channelIt != channels.end(); channelIt++)
 	{
-		if (it->second->isMember(client.getFd()))
+		if (channelIt->second->isMember(client.getFd()))
 		{
-			const std::set<int> &members = it->second->getMembers();
+			const std::set<int> &members = channelIt->second->getMembers();
 
-			for (std::set<int>::const_iterator mit = members.begin();
-				mit != members.end(); mit++)
-				recipients.insert(*mit);
+			for (std::set<int>::const_iterator memberIt = members.begin();
+				memberIt != members.end(); memberIt++)
+				recipients.insert(*memberIt);
 		}
 	}
 	recipients.insert(client.getFd());
-	for (std::set<int>::const_iterator it = recipients.begin();
-		it != recipients.end(); it++)
+	for (std::set<int>::const_iterator recipientIt = recipients.begin();
+		recipientIt != recipients.end(); recipientIt++)
 	{
-		Client *target = srv.findClient(*it);
+		Client *target = srv.findClient(*recipientIt);
 		if (target)
 			srv.sendTo(*target, line);
 	}

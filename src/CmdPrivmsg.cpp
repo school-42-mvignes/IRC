@@ -1,24 +1,25 @@
 #include "Command.hpp"
+#include <set>
 
 
 static void sendChannelMessage(Server &srv, Client &client, const std::string &channelName, const std::string &message)
 {
-	Channel *chan = srv.findChannel(channelName);
+	Channel *channel = srv.findChannel(channelName);
 
-	if (!chan)
+	if (!channel)
 	{
 		srv.sendTo(client, numeric(client, "403", channelName));
 		return;
 	}
 
-	if (!chan->isMember(client.getFd()))
+	if (!channel->isMember(client.getFd()))
 	{
 		srv.sendTo(client, numeric(client, "404", channelName));
 		return;
 	}
 
 	std::string line = clientPrefix(client) + "PRIVMSG " + channelName + " :" + message;
-	sendToMembers(srv, chan, line, client.getFd());
+	sendToMembers(srv, channel, line, client.getFd());
 }
 
 static void sendPrivateMessage(Server &srv, Client &client, const std::string &targetNick, const std::string &message)

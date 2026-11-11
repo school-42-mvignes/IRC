@@ -1,26 +1,27 @@
 #include "Command.hpp"
+#include <set>
 
-static void	sendJoinmessages(Server &srv, Client &client, Channel *chan, const std::string &name)
+static void	sendJoinMessages(Server &srv, Client &client, Channel *channel, const std::string &name)
 {
 	std::string names;
-	const std::set<int>	&members = chan->getMembers();
+	const std::set<int>	&members = channel->getMembers();
 	std::string	prefix = clientPrefix(client) + "JOIN " + name;
-	for (std::set<int>::const_iterator cit = members.begin(); cit != members.end(); cit++)
+	for (std::set<int>::const_iterator memberIt = members.begin(); memberIt != members.end(); memberIt++)
 	{
-		Client	*m = srv.findClient(*cit);
-		if (!m)
+		Client	*member = srv.findClient(*memberIt);
+		if (!member)
 			continue;
-		srv.sendTo(*m, prefix);
+		srv.sendTo(*member, prefix);
 		if (!names.empty())
 			names += " ";
-		if (chan->isOperator(*cit))
+		if (channel->isOperator(*memberIt))
 			names += "@";
-		names += m->getNick();
+		names += member->getNick();
 	}
-	if (chan->getTopic().empty())
+	if (channel->getTopic().empty())
 		srv.sendTo(client, numeric(client, "331", name));
 	else
-		srv.sendTo(client, numeric(client, "332", name, chan->getTopic()));
+		srv.sendTo(client, numeric(client, "332", name, channel->getTopic()));
 	srv.sendTo(client, numeric(client, "353", "= " + name, names));
 	srv.sendTo(client, numeric(client, "366", name));
 }
@@ -56,24 +57,24 @@ static void	joinOne(Server &srv, Client &client, const std::string &name, std::s
 		srv.sendTo(client, numeric(client, "403", name));
 		return ;
 	}
-	int	fdclient = client.getFd();
-	Channel *chan = srv.findChannel(name);
-	if (chan == NULL)
+	int	clientFd = client.getFd();
+	Channel *channel = srv.findChannel(name);
+	if (channel == NULL)
 	{
-		chan = srv.addChannel(name);
-		chan->addMember(fdclient, key);
-		chan->addOperator(fdclient);
+		channel = srv.addChannel(name);
+		channel->addMember(clientFd, key);
+		channel->addOperator(clientFd);
 	}
 	else
 	{
-		memberReturn ret = chan->addMember(fdclient, key);
+		memberReturn ret = channel->addMember(clientFd, key);
 		if (ret != MEMBER_ADDED)
 		{
 			sendJoinError(srv, client, name, ret);
 			return ;
 		}
 	}
-	sendJoinmessages(srv, client, chan, name);
+	sendJoinMessages(srv, client, channel, name);
 }
 
 void cmdJoin(Server &srv, Client &client, const Message &msg)

@@ -1,24 +1,8 @@
-/* ************************************************************************** */
-/*                                                                            */
-/*                                                        :::      ::::::::   */
-/*   Command.hpp                                        :+:      :+:    :+:   */
-/*                                                    +:+ +:+         +:+     */
-/*   By: maxcote <maxcote@student.42.fr>            +#+  +:+       +#+        */
-/*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/11/10 16:49:26 by maxcote           #+#    #+#             */
-/*   Updated: 2026/11/10 16:49:28 by maxcote          ###   ########.fr       */
-/*                                                                            */
-/* ************************************************************************** */
-
 #ifndef COMMAND_HPP
 # define COMMAND_HPP
 
-#include "Command.hpp"
-#include <sstream>
-#include <cctype>
-#include <iostream>
+#include <string>
 #include <vector>
-#include <map>
 
 #include "Server.hpp"
 

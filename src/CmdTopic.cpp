@@ -1,15 +1,16 @@
 #include "Command.hpp"
+#include <set>
 
-static void	changetopic(Server &srv, Client &client, Channel *chan, const std::string &topic)
+static void	changeTopic(Server &srv, Client &client, Channel *channel, const std::string &topic)
 {
-	if (chan->getModet() && !chan->isOperator(client.getFd()))
+	if (channel->getModet() && !channel->isOperator(client.getFd()))
 	{
 		srv.sendTo(client, numeric(client, "482"));
 		return;
 	}
-	chan->setTopic(topic);
-	std::string line = clientPrefix(client) + "TOPIC " + chan->getName() + " :" + topic;
-	sendToMembers(srv, chan, line);
+	channel->setTopic(topic);
+	std::string line = clientPrefix(client) + "TOPIC " + channel->getName() + " :" + topic;
+	sendToMembers(srv, channel, line);
 }
 
 void	cmdTopic(Server &srv, Client &client, const Message &msg)
@@ -22,18 +23,18 @@ void	cmdTopic(Server &srv, Client &client, const Message &msg)
 		return;
 	}
 	std::string channel = msg.params[0];
-	Channel	*chan = findMemberChannel(srv, client, channel);
-	if (chan == NULL)
+	Channel	*channelPtr = findMemberChannel(srv, client, channel);
+	if (channelPtr == NULL)
 		return;
 	if (msg.params.size() == 1)
 	{
-		std::string topic = chan->getTopic();
+		std::string topic = channelPtr->getTopic();
 		if (topic.empty())
 			srv.sendTo(client, numeric(client, "331", channel));
 		else
 			srv.sendTo(client, numeric(client, "332", channel, topic));
 	}
 	else
-		changetopic(srv, client, chan, msg.params[1]);
+		changeTopic(srv, client, channelPtr, msg.params[1]);
 
 }

@@ -1,5 +1,14 @@
 #include "../includes/Server.hpp"
 #include "Command.hpp"
+#include <sys/socket.h>
+#include <netinet/in.h>
+#include <arpa/inet.h>
+#include <unistd.h>
+#include <fcntl.h>
+#include <cctype>
+#include <cstring>
+#include <iostream>
+#include <cerrno>
 
 volatile sig_atomic_t Server::_stop = 0;
 
@@ -146,7 +155,6 @@ void	Server::acceptClient()
 
 void	Server::removeClient(int fd) {
 
-	// retirer des channels !!!! + vérifier si le channel est encore rempli ou non
 	std::vector<std::string>	toDelete;
 	for (std::map<std::string, Channel *>::iterator it = _channels.begin(); it != _channels.end(); it++)
 	{
@@ -157,7 +165,6 @@ void	Server::removeClient(int fd) {
 	for (std::vector<std::string>::iterator itd = toDelete.begin(); itd != toDelete.end(); itd++)
 		deleteChannel(*itd);
 
-	// delete du pointeur
 	std::map<int, Client *>::iterator pit = _clients.find(fd);
 	if (pit != _clients.end())
 	{
@@ -167,23 +174,15 @@ void	Server::removeClient(int fd) {
 		_clients.erase(fd);
 	}
 	// retrait du pollfd
-	for (std::vector<pollfd>::iterator cit = _pollfds.begin(); cit != _pollfds.end(); cit++)
+	for (std::vector<pollfd>::iterator pollIt = _pollfds.begin(); pollIt != _pollfds.end(); pollIt++)
 	{
-		if (cit->fd == fd)
+		if (pollIt->fd == fd)
 		{
-			_pollfds.erase(cit);
+			_pollfds.erase(pollIt);
 			break ;
 		}
 	}
 }
-
-//void	printtarto(Message tartocitron)
-//{
-//	std::cout << "prefix  : [" << tartocitron.prefix << "]\n";
-//	std::cout << "command : [" << tartocitron.command << "]\n";
-//	for (size_t i = 0; i < tartocitron.params.size(); i++)
-//		std::cout << "param " << i << " : [" << tartocitron.params[i] << "]\n";
-//}
 
 bool	Server::readClient(int fd)
 {

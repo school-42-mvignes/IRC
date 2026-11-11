@@ -1,29 +1,30 @@
 #include "Command.hpp"
+#include <set>
 
-static void	sendKickmessages(Server &srv, Client &client, Channel *chan, const std::string &targetNick, const std::string &reason)
+static void	sendKickMessages(Server &srv, Client &client, Channel *channel, const std::string &targetNick, const std::string &reason)
 {
-	std::string line = clientPrefix(client) + "KICK " + chan->getName() + " " + targetNick;
+	std::string line = clientPrefix(client) + "KICK " + channel->getName() + " " + targetNick;
 	if (!reason.empty())
 		line += " :" + reason;
-	sendToMembers(srv, chan, line);
+	sendToMembers(srv, channel, line);
 }
 
-static void	KickOne(Server &srv, Client &client, const std::string &channel, const std::string &targetNick, const std::string &reason)
+static void	kickOne(Server &srv, Client &client, const std::string &channelName, const std::string &targetNick, const std::string &reason)
 {
-	Channel	*chan = findMemberChannel(srv, client, channel);
-	if (chan == NULL || !requireOperator(srv, client, chan))
+	Channel	*channel = findMemberChannel(srv, client, channelName);
+	if (channel == NULL || !requireOperator(srv, client, channel))
 		return;
 	Client *target = findClientOrError(srv, client, targetNick);
 	if (target == NULL)
 		return ;
-	int	fdtarget = target->getFd();
-	if (!chan->isMember(fdtarget))
+	int	targetFd = target->getFd();
+	if (!channel->isMember(targetFd))
 	{
-		srv.sendTo(client, numeric(client, "441", targetNick + " " + channel));
+		srv.sendTo(client, numeric(client, "441", targetNick + " " + channelName));
 		return ;
 	}
-	sendKickmessages(srv, client, chan, targetNick, reason);
-	removeMemberAndDeleteChannel(srv, chan, channel, fdtarget);
+	sendKickMessages(srv, client, channel, targetNick, reason);
+	removeMemberAndDeleteChannel(srv, channel, channelName, targetFd);
 }
 
 void	cmdKick(Server &srv, Client &client, const Message &msg)
@@ -50,6 +51,6 @@ void	cmdKick(Server &srv, Client &client, const Message &msg)
 	{
 		if (channels[i].empty())
 			continue;
-		KickOne(srv, client, channels[i], targets[i], reason);
+		kickOne(srv, client, channels[i], targets[i], reason);
 	}
 }

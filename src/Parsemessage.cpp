@@ -1,4 +1,7 @@
 #include "Command.hpp"
+#include <cctype>
+#include <map>
+#include <sstream>
 
 bool parseMessage(const std::string &line, Message &msg)
 {
@@ -236,32 +239,3 @@ bool parseCommand(Server &server, Client &client, Message &msg)
 	it->second(server, client, msg);
 	return true;
 }
-
-//int main()
-//{
-//	std::string tests[8];
-
-//	tests[0] = "JOIN #chan";
-//	tests[1] = "PRIVMSG #chan :salut tout le monde";
-//	tests[2] = ":nick!user@host PRIVMSG bob :hey";
-//	tests[3] = "NICK bob";
-//	tests[4] = "PRIVMSG bob :";
-//	tests[5] = "          ";
-//	tests[6] = "";
-//	tests[7] = "NICK    bob";
-
-//	Message tartocitron;
-//	for (int i = 0; i < 8 ; i++)
-//	{
-//		std::cout << "--- [" << tests[i] << "]\n";
-//		if (parseMessage(tests[i], tartocitron) == false)
-//			std::cerr << "parse error !\n";
-//		else
-//		{
-//			std::cout << "parse nickel !\n";
-//			printtarto(tartocitron);
-//			parseCommand(tartocitron);
-//		}
-
-//	}
-//}

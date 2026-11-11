@@ -1,4 +1,6 @@
 #include "Command.hpp"
+#include <cctype>
+#include <sstream>
 
 void	sendMessToMembers(Server &srv, Client &client, Channel *chan, const std::string &c, bool sign, const std::string &arg)
 {

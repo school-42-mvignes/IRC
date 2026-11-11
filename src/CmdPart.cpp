@@ -1,21 +1,22 @@
 #include "Command.hpp"
+#include <set>
 
-static void	sendPartmessages(Server &srv, Client &client, Channel *chan, const std::string &reason)
+static void	sendPartMessages(Server &srv, Client &client, Channel *channel, const std::string &reason)
 {
-	std::string line = clientPrefix(client) + "PART " + chan->getName();
+	std::string line = clientPrefix(client) + "PART " + channel->getName();
 	if (!reason.empty())
 		line += " :" + reason;
-	sendToMembers(srv, chan, line);
+	sendToMembers(srv, channel, line);
 }
 
-static void	PartOne(Server &srv, Client &client, const std::string &channel, const std::string &reason)
+static void	partOne(Server &srv, Client &client, const std::string &channelName, const std::string &reason)
 {
-	Channel	*chan = findMemberChannel(srv, client, channel);
-	if (chan == NULL)
+	Channel	*channel = findMemberChannel(srv, client, channelName);
+	if (channel == NULL)
 		return;
-	int	fdclient = client.getFd();
-	sendPartmessages(srv, client, chan, reason);
-	removeMemberAndDeleteChannel(srv, chan, channel, fdclient);
+	int	clientFd = client.getFd();
+	sendPartMessages(srv, client, channel, reason);
+	removeMemberAndDeleteChannel(srv, channel, channelName, clientFd);
 }
 
 void	cmdPart(Server &srv, Client &client, const Message &msg)
@@ -35,6 +36,6 @@ void	cmdPart(Server &srv, Client &client, const Message &msg)
 	{
 		if (channels[i].empty())
 			continue;
-		PartOne(srv, client, channels[i], reason);
+		partOne(srv, client, channels[i], reason);
 	}
 }

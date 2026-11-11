@@ -1,13 +1,14 @@
 #include "Command.hpp"
+#include <sstream>
 
 std::string	clientPrefix(const Client &client)
 {
 	return ":" + client.getNick() + "!" + client.getUser() + "@host ";
 }
 
-void	sendToMembers(Server &srv, Channel *chan, const std::string &message, int excludedFd)
+void	sendToMembers(Server &srv, Channel *channel, const std::string &message, int excludedFd)
 {
-	const std::set<int> &members = chan->getMembers();
+	const std::set<int> &members = channel->getMembers();
 
 	for (std::set<int>::const_iterator it = members.begin(); it != members.end(); it++)
 	{
@@ -19,28 +20,28 @@ void	sendToMembers(Server &srv, Channel *chan, const std::string &message, int e
 	}
 }
 
-void	removeMemberAndDeleteChannel(Server &srv, Channel *chan, const std::string &name, int fd)
+void	removeMemberAndDeleteChannel(Server &srv, Channel *channel, const std::string &name, int clientFd)
 {
-	chan->removeMember(fd);
-	if (chan->isEmpty())
+	channel->removeMember(clientFd);
+	if (channel->isEmpty())
 		srv.deleteChannel(name);
 }
 
 Channel	*findMemberChannel(Server &srv, Client &client, const std::string &name)
 {
-	Channel *chan = srv.findChannel(name);
+	Channel *channel = srv.findChannel(name);
 
-	if (chan == NULL)
+	if (channel == NULL)
 	{
 		srv.sendTo(client, numeric(client, "403", name));
 		return NULL;
 	}
-	if (!chan->isMember(client.getFd()))
+	if (!channel->isMember(client.getFd()))
 	{
 		srv.sendTo(client, numeric(client, "442", name));
 		return NULL;
 	}
-	return chan;
+	return channel;
 }
 
 Client	*findClientOrError(Server &srv, Client &client, const std::string &nick)
@@ -55,11 +56,11 @@ Client	*findClientOrError(Server &srv, Client &client, const std::string &nick)
 	return target;
 }
 
-bool	requireOperator(Server &srv, Client &client, Channel *chan)
+bool	requireOperator(Server &srv, Client &client, Channel *channel)
 {
-	if (chan->isOperator(client.getFd()))
+	if (channel->isOperator(client.getFd()))
 		return true;
-	srv.sendTo(client, numeric(client, "482", chan->getName()));
+	srv.sendTo(client, numeric(client, "482", channel->getName()));
 	return false;
 }
 
