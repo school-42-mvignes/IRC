@@ -240,10 +240,10 @@ MODE #general -l
 
 ### AI Usage
 
-AI was used during the later stages of the project as a review and
-refactoring aid. It helped us condense repeated code into helper functions,
-improve readability, review naming and structure, and identify possible
-failure cases. It was also used to research IRC protocol behavior and to
-find guidance on how to approach specific networking and IRC requirements.
+AI was used near the end of the project to create helper functions, reduce
+repeated code, and improve readability.
 
-The team reviewed, tested, and integrated the resulting suggestions manually.
+AI was used to identify errors in edge cases and run multiple tests quickly.
+
+AI was used to find IRC documentation and make its explanations easier to
+understand.
