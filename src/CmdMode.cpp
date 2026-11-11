@@ -21,7 +21,6 @@ void	sendMessToMembers(Server &srv, Client &client, Channel *chan, const std::st
 		line += " -" + c;
 	if (!arg.empty())
 		line += " " + arg;
-	line += "\r\n";
 	const std::set<int>	&members = chan->getMembers();
 	for (std::set<int>::const_iterator cit = members.begin(); cit != members.end(); ++cit) 
 	{
@@ -35,30 +34,28 @@ void	sendMessToMembers(Server &srv, Client &client, Channel *chan, const std::st
 static void	manage_modek(Server &srv, Client &client, Channel *chan, const std::string &arg, bool sign)
 {
 	std::string channel = chan->getName();
-	if	(arg.empty())
+	if (sign)
 	{
-		srv.sendTo(client, numeric(client, "461", "MODE"));
-		return ;
-	}
-	if (sign && chan->getModek())
-	{
-		srv.sendTo(client, numeric(client, "467", channel));
-		return ;
-	}
-	else if (sign)
+		if (arg.empty())
+		{
+			srv.sendTo(client, numeric(client, "461", "MODE"));
+			return ;		
+		}
+		if (chan->getModek())
+		{
+			srv.sendTo(client, numeric(client, "467", channel));
+			return ;
+		}
 		chan->setModek(true, arg);
-	else if (!sign)
+		sendMessToMembers(srv, client, chan, "k", true, arg);
+	}
+	else
 	{
 		if (!chan->getModek())
 			return;
-		if (arg != chan->getPassw()) 
-		{
-			srv.sendTo(client, numeric(client, "475", channel));
-			return ;
-		}
 		chan->setModek(false, "");
+		sendMessToMembers(srv, client, chan, "k", false, "*");
 	}
-	sendMessToMembers(srv, client, chan, "k", sign, arg);
 }
 
 static void	manage_modeo(Server &srv, Client &client, Channel *chan, const std::string &arg, bool sign)
@@ -75,11 +72,16 @@ static void	manage_modeo(Server &srv, Client &client, Channel *chan, const std::
 		srv.sendTo(client, numeric(client, "441", arg + " " + chan->getName()));
 		return ;
 	}
-	if (sign)
+	if (sign && !chan->isOperator(fdtarget))
+	{
 		chan->addOperator(fdtarget);
-	else
+		sendMessToMembers(srv, client, chan, "o", true, arg);
+	}
+	else if (!sign && chan->isOperator(fdtarget))
+	{
 		chan->removeOperator(fdtarget);
-	sendMessToMembers(srv, client, chan, "o", sign, arg);
+		sendMessToMembers(srv, client, chan, "o", false, arg);	
+	}
 }
 
 static void	manage_model(Server &srv, Client &client, Channel *chan, const std::string &arg, bool sign)
@@ -109,7 +111,10 @@ static void	manage_model(Server &srv, Client &client, Channel *chan, const std::
 		return;
 	}
 	chan->setModel(count);
-	sendMessToMembers(srv, client, chan, "l", true, arg);
+	std::ostringstream	oss;
+	oss << count;
+	std::string nb = oss.str();
+	sendMessToMembers(srv, client, chan, "l", true, nb);
 }
 
 static void	execMode(Server &srv, Client &client, Channel *chan, const std::vector<std::string> &arg)
@@ -130,18 +135,27 @@ static void	execMode(Server &srv, Client &client, Channel *chan, const std::vect
 				break;
 
 			case 'i':
+				if (sign == chan->getModei())
+					break ;
 				chan->setModei(sign);
 				sendMessToMembers(srv, client, chan, "i", sign);
 				break;
 
 			case 't':
+				if (sign == chan->getModet())
+					break ;
 				chan->setModet(sign);
 				sendMessToMembers(srv, client, chan, "t", sign);
 				break;
 
 			case 'k':
 				if (j >= arg.size())
-					srv.sendTo(client, numeric(client, "461", "MODE"));
+				{
+					if (sign)
+						srv.sendTo(client, numeric(client, "461", "MODE"));
+					else
+						manage_modek(srv, client, chan, "", sign);
+				}
 				else
 					manage_modek(srv, client, chan, arg[j++], sign);
 				break;

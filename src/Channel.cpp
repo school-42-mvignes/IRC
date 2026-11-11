@@ -38,11 +38,11 @@ memberReturn	Channel::addMember(int fd, const std::string &key)
 
 memberReturn	Channel::removeMember(int fd)
 {
+	_invited.erase(fd);
 	if (!isMember(fd))
 		return MEMBER_NOTFOUND ;
 	_members.erase(fd);
 	_operators.erase(fd);
-	_invited.erase(fd);
 	return 	MEMBER_REMOVED ;
 }
 
