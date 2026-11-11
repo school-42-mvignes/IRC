@@ -105,6 +105,125 @@ void cmdPong(Server &srv, Client &client, const Message &msg)
     (void)msg;
 }
 
+static void cmdCap(Server &srv, Client &client, const Message &msg)
+{
+	(void)srv;
+	(void)client;
+	(void)msg;
+}
+
+static void cmdNames(Server &srv, Client &client, const Message &msg)
+{
+	if (msg.params.empty())
+		return;
+	Channel *channel = srv.findChannel(msg.params[0]);
+	if (!channel)
+	{
+		srv.sendTo(client, numeric(client, "366", msg.params[0]));
+		return;
+	}
+	std::string names;
+	const std::set<int> &members = channel->getMembers();
+	for (std::set<int>::const_iterator it = members.begin(); it != members.end(); ++it)
+	{
+		Client *member = srv.findClient(*it);
+		if (!member)
+			continue;
+		if (!names.empty())
+			names += " ";
+		if (channel->isOperator(*it))
+			names += "@";
+		names += member->getNick();
+	}
+	srv.sendTo(client, numeric(client, "353", "= " + channel->getName(), names));
+	srv.sendTo(client, numeric(client, "366", channel->getName()));
+}
+
+static void cmdWho(Server &srv, Client &client, const Message &msg)
+{
+	if (msg.params.empty())
+		return;
+	Channel *channel = srv.findChannel(msg.params[0]);
+	if (channel)
+	{
+		const std::set<int> &members = channel->getMembers();
+		for (std::set<int>::const_iterator it = members.begin(); it != members.end(); ++it)
+		{
+			Client *member = srv.findClient(*it);
+			if (!member)
+				continue;
+			std::string status = channel->isOperator(*it) ? "H@" : "H";
+			std::string params = channel->getName() + " " + member->getUser() + " host ircserv " + member->getNick() + " " + status;
+			srv.sendTo(client, numeric(client, "352", params + " :0 " + member->getNick()));
+		}
+	}
+	srv.sendTo(client, numeric(client, "315", msg.params[0]));
+}
+
+static void cmdList(Server &srv, Client &client, const Message &msg)
+{
+	(void)msg;
+	const std::map<std::string, Channel *> &channels = srv.getChannels();
+	for (std::map<std::string, Channel *>::const_iterator it = channels.begin(); it != channels.end(); ++it)
+	{
+		std::ostringstream count;
+		count << it->second->getNumberMember();
+		srv.sendTo(client, numeric(client, "322", it->second->getName() + " " + count.str(), it->second->getTopic()));
+	}
+	srv.sendTo(client, numeric(client, "323"));
+}
+
+static void cmdWhois(Server &srv, Client &client, const Message &msg)
+{
+	if (msg.params.empty())
+		return;
+	Client *target = srv.findClientByNick(msg.params[0]);
+	if (!target)
+	{
+		srv.sendTo(client, numeric(client, "401", msg.params[0]));
+		return;
+	}
+	srv.sendTo(client, numeric(client, "311", msg.params[0] + " " + target->getUser() + " host *"));
+	srv.sendTo(client, numeric(client, "312", msg.params[0] + " ircserv", "ircserv"));
+	srv.sendTo(client, numeric(client, "318", msg.params[0]));
+}
+
+static void sendNotice(Server &srv, Client &client, const std::string &targetName, const std::string &message)
+{
+	std::string line = ":" + client.getNick() + "!" + client.getUser() + "@host NOTICE " + targetName + " :" + message;
+	if (!targetName.empty() && targetName[0] == '#')
+	{
+		Channel *channel = srv.findChannel(targetName);
+		if (!channel || !channel->isMember(client.getFd()))
+			return;
+		const std::set<int> &members = channel->getMembers();
+		for (std::set<int>::const_iterator it = members.begin(); it != members.end(); ++it)
+		{
+			Client *target = srv.findClient(*it);
+			if (*it != client.getFd() && target)
+				srv.sendTo(*target, line);
+		}
+	}
+	else
+	{
+		Client *target = srv.findClientByNick(targetName);
+		if (target)
+			srv.sendTo(*target, line);
+	}
+}
+
+static void cmdNotice(Server &srv, Client &client, const Message &msg)
+{
+	if (msg.params.size() < 2 || msg.params[1].empty())
+		return;
+	std::vector<std::string> targets = split(msg.params[0], ',');
+	for (size_t i = 0; i < targets.size(); ++i)
+	{
+		if (!targets[i].empty())
+			sendNotice(srv, client, targets[i], msg.params[1]);
+	}
+}
+
 bool parseCommand(Server &server, Client &client, Message &msg)
 {
 	static std::map<std::string, CmdHandler> cmds;
@@ -124,6 +243,12 @@ bool parseCommand(Server &server, Client &client, Message &msg)
 		cmds["TOPIC"]   = &cmdTopic;
 		cmds["MODE"]    = &cmdMode;
 		cmds["PONG"] = &cmdPong;
+		cmds["CAP"] = &cmdCap;
+		cmds["NAMES"] = &cmdNames;
+		cmds["WHO"] = &cmdWho;
+		cmds["LIST"] = &cmdList;
+		cmds["WHOIS"] = &cmdWhois;
+		cmds["NOTICE"] = &cmdNotice;
 	}
 
 	std::map<std::string, CmdHandler>::iterator it = cmds.find(msg.command);
@@ -133,7 +258,7 @@ bool parseCommand(Server &server, Client &client, Message &msg)
 		server.sendTo(client, numeric(client, "421", msg.command));
 		return true;
 	}
-	if (!client.isRegistered() && msg.command != "PASS" && msg.command != "NICK"
+	if (!client.isRegistered() && msg.command != "CAP" && msg.command != "PASS" && msg.command != "NICK"
 		&& msg.command != "USER" && msg.command != "QUIT")
 	{
 		server.sendTo(client, numeric(client, "451"));

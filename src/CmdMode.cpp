@@ -162,6 +162,10 @@ static void	execMode(Server &srv, Client &client, Channel *chan, const std::vect
 					manage_model(srv, client, chan, "", false);
 				break;
 
+			case 'b':
+				srv.sendTo(client, numeric(client, "368", chan->getName()));
+				break;
+
 			default:
 				srv.sendTo(client, numeric(client, "472", std::string(1, params[i])));
 				break;
