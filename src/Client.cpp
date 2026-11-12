@@ -1,7 +1,7 @@
 #include "Client.hpp"
 #include <unistd.h>
 
-static const size_t MAX_OUTPUT_BUFFER = 1024 * 1024;
+static const size_t MAX_OUTPUT_BUFFER = 16 * 1024 * 1024;
 
 Client::Client (int fd) : _fd(fd), _passOk(false), _welcomed(false), _toDisconnect(false), _quitSent(false)
 {
