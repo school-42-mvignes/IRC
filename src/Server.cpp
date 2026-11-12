@@ -8,12 +8,19 @@
 #include <cctype>
 #include <cstring>
 #include <iostream>
-#include <cerrno>
 #include <new>
 
 volatile sig_atomic_t Server::_stop = 0;
 
 static const size_t MAX_IRC_LINE = 512;
+
+static std::string channelKey(const std::string &name)
+{
+	std::string key = name;
+	for (size_t i = 0; i < key.size(); i++)
+		key[i] = static_cast<char>(std::tolower(static_cast<unsigned char>(key[i])));
+	return key;
+}
 
 static std::string logValue(const std::string &value)
 {
@@ -146,14 +153,37 @@ void	Server::acceptClient()
 		close(clientfd);
 		return ;
 	}
-	Client *client = new Client(clientfd);
-	_clients[clientfd] = client;
-	logClientEvent(*client, "connected");
-	pollfd	clientsock;
-	clientsock.fd = clientfd;
-	clientsock.events = POLLIN;
-	clientsock.revents = 0;
-	_pollfds.push_back(clientsock);
+	Client *client = NULL;
+	try
+	{
+		client = new Client(clientfd);
+		_clients[clientfd] = client;
+		logClientEvent(*client, "connected");
+		pollfd clientsock;
+		clientsock.fd = clientfd;
+		clientsock.events = POLLIN;
+		clientsock.revents = 0;
+		_pollfds.push_back(clientsock);
+	}
+	catch (const std::exception &error)
+	{
+		std::cerr << "Error: client setup failed: " << error.what() << std::endl;
+		bool closed = false;
+		std::map<int, Client *>::iterator it = _clients.find(clientfd);
+		if (it != _clients.end())
+		{
+			delete it->second;
+			_clients.erase(it);
+			closed = true;
+		}
+		else if (client != NULL)
+		{
+			delete client;
+			closed = true;
+		}
+		if (!closed)
+			close(clientfd);
+	}
 }
 
 void	Server::removeClient(int fd) {
@@ -262,8 +292,8 @@ void	Server::run()
 			}
 			if (poll(&_pollfds[0], _pollfds.size(), -1) == -1)
 			{
-				if (errno == EINTR)
-					continue;
+				if (_stop)
+					break;
 				std::cerr << "Error: poll()" << std::endl;
 				break;
 			}
@@ -300,9 +330,9 @@ void	Server::run()
 			for (size_t j = 0; j < toRemove.size(); j++)
 				removeClient(toRemove[j]);
 		}
-		catch (const std::bad_alloc &error)
+		catch (const std::exception &error)
 		{
-			std::cerr << "Error: memory allocation failed: "
+			std::cerr << "Error: server exception: "
 				<< error.what() << std::endl;
 		}
 	}
@@ -331,16 +361,17 @@ bool Server::flushClient(int fd)
 
 Channel	*Server::addChannel(const std::string &name)
 {
-	std::map<std::string, Channel *>::const_iterator	it = _channels.find(name);
+	std::string key = channelKey(name);
+	std::map<std::string, Channel *>::const_iterator	it = _channels.find(key);
 	if (it != _channels.end())
 		return (it->second);
 	Channel *channel = new Channel(name);
-	_channels[name] = channel;
+	_channels[key] = channel;
 	return (channel);
 }
 
 void	Server::deleteChannel(const std::string &name) {
-	std::map<std::string, Channel *>::iterator	it = _channels.find(name);
+	std::map<std::string, Channel *>::iterator it = _channels.find(channelKey(name));
 	if (it == _channels.end())
 		return ;
 	delete (it->second);
@@ -348,7 +379,7 @@ void	Server::deleteChannel(const std::string &name) {
 }
 
 Channel	*Server::findChannel(const std::string &name) const {
-	std::map<std::string, Channel *>::const_iterator	it = _channels.find(name);
+	std::map<std::string, Channel *>::const_iterator it = _channels.find(channelKey(name));
 	if (it == _channels.end())
 		return (NULL);
 	return (it->second);

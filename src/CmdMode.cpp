@@ -202,6 +202,8 @@ void	cmdMode(Server &srv, Client &client, const Message &msg)
 		return;
 	}
 	const std::string	&channel = msg.params[0];
+	if (channel.empty() || channel[0] != '#')
+		return;
 	Channel	*chan = findMemberChannel(srv, client, channel);
 	if (chan == NULL)
 		return;
@@ -210,6 +212,16 @@ void	cmdMode(Server &srv, Client &client, const Message &msg)
 		displayMode(srv, client, chan);
 		return ;
 	}
+	if (msg.params.size() == 2
+		&& (msg.params[1] == "b" || msg.params[1] == "+b"))
+	{
+		srv.sendTo(client, numeric(client, "368", chan->getName()));
+		return ;
+	}
+	if (msg.params.size() == 2
+		&& (msg.params[1] == "e" || msg.params[1] == "+e"
+			|| msg.params[1] == "I" || msg.params[1] == "+I"))
+		return ;
 	if (!requireOperator(srv, client, chan))
 		return ;
 	execMode(srv, client, chan, msg.params);
