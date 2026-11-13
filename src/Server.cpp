@@ -94,46 +94,46 @@ bool	Server::parsePort(const char *str, int &port)
 
 bool	Server::init()
 {
-	signal(SIGPIPE, SIG_IGN); // on ignore les tentative d'ecrire sur un sock ferme
-	signal(SIGINT, &Server::sigHandler); // pour gerer le ctrl c
-	signal(SIGTERM, &Server::sigHandler); // pour gerer le signal de fermeture du processus
-	_serverfd = socket(AF_INET, SOCK_STREAM, 0); // creation du socket pour etre en ipv4 TCP
+	signal(SIGPIPE, SIG_IGN);
+	signal(SIGINT, &Server::sigHandler);
+	signal(SIGTERM, &Server::sigHandler);
+	_serverfd = socket(AF_INET, SOCK_STREAM, 0);
 	if (_serverfd == -1) 
 	{
 		std::cerr << "Error: socket()\n";
 		return (false);
 	}
-	if (fcntl(_serverfd, F_SETFL, O_NONBLOCK) == -1) // met le socket en non bloquant
+	if (fcntl(_serverfd, F_SETFL, O_NONBLOCK) == -1)
 	{
 		std::cerr << "Error: fcntl()\n";
 		return (false);
 	}
 	int opt = 1;
-	if (setsockopt(_serverfd, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt)) == -1) // active l'option SO_REUSEADDR pour pouvoir reutiliser rapidement le meme port apres l'arret du serveur
+	if (setsockopt(_serverfd, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt)) == -1)
 	{
 		std::cerr << "Error: setsockopt()\n";
 		return (false);
 	}
-	sockaddr_in addr; // structure qui contient les informations de l'adresse IPv4 du serveur
-	std::memset(&addr, 0, sizeof(addr)); // initialise tous les champs de la structure a zero
-	addr.sin_family = AF_INET; // indique que l'adresse utilise le protocole IPv4
-	addr.sin_addr.s_addr = htonl(INADDR_ANY); // permet au serveur d'accepter les connexions sur toutes les interfaces reseau locales
-	addr.sin_port = htons(_port); // definit le port sur lequel le serveur va ecouter
-	if (bind(_serverfd, reinterpret_cast<sockaddr *>(&addr), sizeof(addr)) == -1) // associe l'adresse IP et le port au socket serveur pour qu'il soit accessible sur ce port
+	sockaddr_in addr;
+	std::memset(&addr, 0, sizeof(addr));
+	addr.sin_family = AF_INET;
+	addr.sin_addr.s_addr = htonl(INADDR_ANY);
+	addr.sin_port = htons(_port);
+	if (bind(_serverfd, reinterpret_cast<sockaddr *>(&addr), sizeof(addr)) == -1)
 	{
 		std::cerr << "Error: bind()\n";
 		return (false);
 	}
-	if (listen(_serverfd, SOMAXCONN) == -1) // met le socket en ecoute pour recevoir les demandes de connexion des clients
+	if (listen(_serverfd, SOMAXCONN) == -1)
 	{
 		std::cerr << "Error: listen()\n";
 		return (false);
 	}
-	pollfd initsock; // structure qui permet de definir quel socket poll doit surveiller et quels evenements detecter
-	initsock.fd = _serverfd; // indique a poll que le socket serveur doit etre surveille
-	initsock.events = POLLIN; // demande a poll de signaler lorsque le socket serveur devient lisible, c'est-a-dire lorsqu'une connexion peut etre acceptee
-	initsock.revents = 0; // initialise a zero les evenements detectes par poll
-	_pollfds.push_back(initsock); // ajoute le socket serveur a la liste des sockets surveilles par poll()
+	pollfd initsock;
+	initsock.fd = _serverfd;
+	initsock.events = POLLIN;
+	initsock.revents = 0;
+	_pollfds.push_back(initsock);
 
 	return (true);
 }
@@ -293,8 +293,8 @@ void	Server::run()
 			}
 			if (poll(&_pollfds[0], _pollfds.size(), -1) == -1)
 			{
-				if (_stop)
-					break;
+				if (errno == EINTR)
+					continue;
 				std::cerr << "Error: poll()" << std::endl;
 				break;
 			}
