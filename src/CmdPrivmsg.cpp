@@ -1,6 +1,8 @@
 #include "Command.hpp"
+#include <cctype>
+#include <ctime>
 #include <set>
-
+#include <sstream>
 
 static void sendChannelMessage(Server &srv, Client &client, const std::string &channelName, const std::string &message)
 {
@@ -22,8 +24,45 @@ static void sendChannelMessage(Server &srv, Client &client, const std::string &c
 	sendToMembers(srv, channel, line, client.getFd());
 }
 
+static void botReply(Server &srv, Client &client, const std::string &message)
+{
+	std::string answer;
+	std::string command = message;
+
+	for (size_t i = 0; i < command.size(); i++)
+		command[i] = static_cast<char>(std::tolower(static_cast<unsigned char>(command[i])));
+
+	if (command == "help")
+		answer = "Commands: help, hello, ping, time, channels";
+	else if (command == "hello")
+		answer = "Hello " + client.getNick() + "!";
+	else if (command == "ping")
+		answer = "pong";
+	else if (command == "time")
+	{
+		std::time_t now = std::time(NULL);
+		char buffer[64];
+		std::strftime(buffer, sizeof(buffer), "%H:%M:%S", std::localtime(&now));
+		answer = buffer;
+	}
+	else if (command == "channels")
+	{
+		std::ostringstream output;
+		output << srv.getChannels().size();
+		answer = output.str() + " open channel(s)";
+	}
+	else
+		answer = "Unknown command, try: help";
+	srv.sendTo(client, ":Bot!bot@host PRIVMSG " + client.getNick() + " :" + answer);
+}
+
 static void sendPrivateMessage(Server &srv, Client &client, const std::string &targetNick, const std::string &message)
 {
+	if (targetNick == "Bot" && srv.findClientByNick("Bot") == NULL)
+	{
+		botReply(srv, client, message);
+		return;
+	}
 	Client *target = findClientOrError(srv, client, targetNick);
 	if (!target)
 		return;
