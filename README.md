@@ -1,4 +1,4 @@
-*This project has been created as part of the 42 curriculum by sfeijoei, maxcote.*
+*This project has been created as part of the 42 curriculum by sfeijoei, maxcote, mvignes.*
 
 # ft_irc
 
