@@ -56,9 +56,18 @@ static void botReply(Server &srv, Client &client, const std::string &message)
 	srv.sendTo(client, ":Bot!bot@host PRIVMSG " + client.getNick() + " :" + answer);
 }
 
+static bool isBotName(const std::string &nick)
+{
+	if (nick.size() != 3)
+		return false;
+	return (std::tolower(static_cast<unsigned char>(nick[0])) == 'b'
+		&& std::tolower(static_cast<unsigned char>(nick[1])) == 'o'
+		&& std::tolower(static_cast<unsigned char>(nick[2])) == 't');
+}
+
 static void sendPrivateMessage(Server &srv, Client &client, const std::string &targetNick, const std::string &message)
 {
-	if (targetNick == "Bot" && srv.findClientByNick("Bot") == NULL)
+	if (isBotName(targetNick) && srv.findClientByNick("Bot") == NULL)
 	{
 		botReply(srv, client, message);
 		return;

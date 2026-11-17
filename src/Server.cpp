@@ -7,6 +7,7 @@
 #include <fcntl.h>
 #include <cctype>
 #include <cstring>
+#include <cerrno>
 #include <iostream>
 #include <new>
 
