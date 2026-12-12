@@ -220,11 +220,11 @@ Cette liste reste en dessous de la réalité. J'ai travaillé sur plus de choses
 
 ## L'équipe
 
-- **Steven Feijoeiro** (`sfeijoei`) : d'après l'historique, l'architecture de départ, l'authentification, `NICK`, `PRIVMSG`, la gestion des signaux, la compatibilité avec Irssi et le bot.
-- **Maxime Cote** (`maxcote`) : d'après l'historique, la classe `Channel` et les commandes de salon (`JOIN`, `KICK`, `MODE`), ainsi que les codes de retour.
+- **Steven Feijoeiro** (`sfeijoei`) : l'architecture de départ, l'authentification, `NICK`, `PRIVMSG`, la gestion des signaux, la compatibilité avec Irssi et le bot.
+- **Maxime Cote** (`maxcote`) : la classe `Channel` et les commandes de salon (`JOIN`, `KICK`, `MODE`), ainsi que les codes de retour.
 - **Matthieu Vignes** (`mvignes`) : voir [Ma contribution](#ma-contribution).
 
-Cette répartition suit les commits, avec la même réserve que plus haut : chacun a travaillé dans les parties des autres.
+Avec la même réserve que plus haut : chacun a travaillé dans les parties des autres.
 
 Le dépôt d'origine du projet est celui de Steven (`StevenF15/HierCe`, privé).
 
