@@ -68,3 +68,6 @@ Testing/
 
 ircserv
 .vscode/
+objects/
+demo/
+.DS_Store
